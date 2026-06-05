@@ -5901,6 +5901,24 @@ const defaultOptions = {
     kind: OptionKind.WORKER
   }
 };
+function normalizeKkLocale(lang) {
+  const value = (lang || "").trim().toLowerCase();
+  if (value === "en" || value.startsWith("en-")) {
+    return "en-US";
+  }
+  if (value === "zh" || value.startsWith("zh-")) {
+    return "zh-CN";
+  }
+  return lang || "en-US";
+}
+function applyKkLocaleFromQuery(params) {
+  const kkLocale = params.get("lang") || params.get("locale");
+  if (kkLocale) {
+    AppOptions.set("localeProperties", {
+      lang: normalizeKkLocale(kkLocale)
+    });
+  }
+}
 {
   defaultOptions.defaultUrl = {
     value: "",
@@ -21708,6 +21726,7 @@ const PDFViewerApplication = {
     } catch (ex) {
       console.error("initialize:", ex);
     }
+    applyKkLocaleFromQuery(params);
     if (AppOptions.get("pdfBugEnabled")) {
       await this._parseHashParams();
     }
@@ -21805,11 +21824,7 @@ const PDFViewerApplication = {
       }
       AppOptions.setAll(debugOpts);
     }
-    if (params.has("locale")) {
-      AppOptions.set("localeProperties", {
-        lang: params.get("locale")
-      });
-    }
+    applyKkLocaleFromQuery(params);
     const opts = {
       disableAutoFetch: x => x === "true",
       disableFontFace: x => x === "true",

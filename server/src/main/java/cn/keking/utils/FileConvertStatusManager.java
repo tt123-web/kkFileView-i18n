@@ -1,5 +1,6 @@
 package cn.keking.utils;
 
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -20,7 +21,13 @@ public class FileConvertStatusManager {
      * @param fileName 文件名
      */
     public static void startConvert(String fileName) {
-        STATUS_MAP.putIfAbsent(fileName, new ConvertState(Status.CONVERTING, "等待转换", 0));
+        startConvert(fileName, I18nUtils.currentLocale());
+    }
+
+    public static void startConvert(String fileName, Locale locale) {
+        Locale supportedLocale = I18nUtils.normalize(locale);
+        STATUS_MAP.putIfAbsent(fileName, new ConvertState(Status.CONVERTING,
+                I18nUtils.message(supportedLocale, "convert.status.waiting", "等待转换"), 0, supportedLocale));
         // 清除可能存在的最终状态，因为要开始新的转换
         FINAL_STATUS_MAP.remove(fileName);
     }
@@ -33,8 +40,18 @@ public class FileConvertStatusManager {
      */
     public static void updateProgress(String fileName, String message, int progress) {
         STATUS_MAP.computeIfPresent(fileName, (key, state) -> {
-            state.update(message, progress);
-            logger.debug("更新转换进度: {} -> {} ({}%)", fileName, message, progress);
+            String localizedMessage = I18nUtils.localizeKnownMessage(message, state.locale);
+            state.update(localizedMessage, progress);
+            logger.debug("更新转换进度: {} -> {} ({}%)", fileName, localizedMessage, progress);
+            return state;
+        });
+    }
+
+    public static void updateProgress(String fileName, String message, int progress, Locale locale) {
+        STATUS_MAP.computeIfPresent(fileName, (key, state) -> {
+            String localizedMessage = I18nUtils.localizeKnownMessage(message, locale);
+            state.update(localizedMessage, progress, locale);
+            logger.debug("更新转换进度: {} -> {} ({}%)", fileName, localizedMessage, progress);
             return state;
         });
     }
@@ -44,7 +61,10 @@ public class FileConvertStatusManager {
      * @param fileName 文件名
      */
     public static void markTimeout(String fileName) {
-        STATUS_MAP.put(fileName, new ConvertState(Status.TIMEOUT, "转换超时，请重试", 0));
+        ConvertState previous = STATUS_MAP.get(fileName);
+        Locale locale = previous == null ? I18nUtils.currentLocale() : previous.locale;
+        STATUS_MAP.put(fileName, new ConvertState(Status.TIMEOUT,
+                I18nUtils.message(locale, "convert.status.timeout.retry", "转换超时，请重试"), 0, locale));
         // 记录为最终状态
         FINAL_STATUS_MAP.put(fileName, Status.TIMEOUT);
         logger.warn("标记文件转换超时: {}", fileName);
@@ -56,10 +76,21 @@ public class FileConvertStatusManager {
      * @param errorMessage 错误信息
      */
     public static void markError(String fileName, String errorMessage) {
-        STATUS_MAP.put(fileName, new ConvertState(Status.FAILED, errorMessage, 0));
+        ConvertState previous = STATUS_MAP.get(fileName);
+        Locale locale = previous == null ? I18nUtils.currentLocale() : previous.locale;
+        String localizedMessage = I18nUtils.localizeKnownMessage(errorMessage, locale);
+        STATUS_MAP.put(fileName, new ConvertState(Status.FAILED, localizedMessage, 0, locale));
         // 记录为最终状态
         FINAL_STATUS_MAP.put(fileName, Status.FAILED);
-        logger.warn("标记文件转换失败: {}, 错误: {}", fileName, errorMessage);
+        logger.warn("标记文件转换失败: {}, 错误: {}", fileName, localizedMessage);
+    }
+
+    public static void markError(String fileName, String errorMessage, Locale locale) {
+        Locale supportedLocale = I18nUtils.normalize(locale);
+        String localizedMessage = I18nUtils.localizeKnownMessage(errorMessage, supportedLocale);
+        STATUS_MAP.put(fileName, new ConvertState(Status.FAILED, localizedMessage, 0, supportedLocale));
+        FINAL_STATUS_MAP.put(fileName, Status.FAILED);
+        logger.warn("标记文件转换失败: {}, 错误: {}", fileName, localizedMessage);
     }
 
     /**
@@ -75,13 +106,17 @@ public class FileConvertStatusManager {
             if (state == null) {
                 // 如果STATUS_MAP中没有，创建一个最终状态
                 if (finalStatus == Status.TIMEOUT) {
-                    return new ConvertStatus(Status.TIMEOUT, "转换超时，请重试", 0, 0);
+                    Locale locale = I18nUtils.currentLocale();
+                    return new ConvertStatus(Status.TIMEOUT,
+                            I18nUtils.message(locale, "convert.status.timeout.retry", "转换超时，请重试"), 0, 0, locale);
                 } else {
-                    return new ConvertStatus(Status.FAILED, "转换失败", 0, 0);
+                    Locale locale = I18nUtils.currentLocale();
+                    return new ConvertStatus(Status.FAILED,
+                            I18nUtils.message(locale, "convert.status.failed", "转换失败"), 0, 0, locale);
                 }
             }
             // 返回最终状态
-            return new ConvertStatus(state.status, state.message, state.progress, 0);
+            return new ConvertStatus(state.status, state.message, state.progress, 0, state.locale);
         }
 
         ConvertState state = STATUS_MAP.get(fileName);
@@ -99,7 +134,8 @@ public class FileConvertStatusManager {
                 state.status,
                 state.message,
                 state.progress,
-                waitingSeconds
+                waitingSeconds,
+                state.locale
         );
     }
 
@@ -175,6 +211,10 @@ public class FileConvertStatusManager {
         public String getDescription() {
             return description;
         }
+
+        public String getDescription(Locale locale) {
+            return I18nUtils.message(locale, "convert.status." + name().toLowerCase(Locale.ROOT), description);
+        }
     }
 
     /**
@@ -185,17 +225,24 @@ public class FileConvertStatusManager {
         private String message;
         private int progress; // 0-100
         private final long startTime;
+        private Locale locale;
 
-        public ConvertState(Status status, String message, int progress) {
+        public ConvertState(Status status, String message, int progress, Locale locale) {
             this.status = status;
             this.message = message;
             this.progress = Math.max(0, Math.min(100, progress));
             this.startTime = System.currentTimeMillis();
+            this.locale = I18nUtils.normalize(locale);
         }
 
         public void update(String message, int progress) {
+            update(message, progress, this.locale);
+        }
+
+        public void update(String message, int progress, Locale locale) {
             this.message = message;
             this.progress = Math.max(0, Math.min(100, progress));
+            this.locale = I18nUtils.normalize(locale);
         }
     }
 
@@ -208,13 +255,19 @@ public class FileConvertStatusManager {
         private final int progress;
         private final long waitingSeconds;
         private final long timestamp;
+        private final Locale locale;
 
         public ConvertStatus(Status status, String message, int progress, long waitingSeconds) {
+            this(status, message, progress, waitingSeconds, I18nUtils.currentLocale());
+        }
+
+        public ConvertStatus(Status status, String message, int progress, long waitingSeconds, Locale locale) {
             this.status = status;
             this.message = message;
             this.progress = progress;
             this.waitingSeconds = waitingSeconds;
             this.timestamp = System.currentTimeMillis();
+            this.locale = I18nUtils.normalize(locale);
         }
 
 
@@ -222,11 +275,13 @@ public class FileConvertStatusManager {
         public String getRealTimeMessage() {
             if (status == Status.CONVERTING) {
                 if (progress > 0) {
-                    return String.format("%s: %s (进度: %d%%，已等待 %d 秒)",
-                            status.getDescription(), message, progress, waitingSeconds);
+                    return I18nUtils.message(locale, "convert.realtime.withProgress",
+                            "{0}: {1} (进度: {2}%，已等待 {3} 秒)",
+                            status.getDescription(locale), message, progress, waitingSeconds);
                 } else {
-                    return String.format("%s: %s，已等待 %d 秒",
-                            status.getDescription(), message, waitingSeconds);
+                    return I18nUtils.message(locale, "convert.realtime.waiting",
+                            "{0}: {1}，已等待 {2} 秒",
+                            status.getDescription(locale), message, waitingSeconds);
                 }
             }
             return message;
@@ -236,6 +291,7 @@ public class FileConvertStatusManager {
         public Status getStatus() { return status; }
         public String getMessage() { return message; }
         public int getProgress() { return progress; }
+        public Locale getLocale() { return locale; }
 
         public long getTimestamp() { return timestamp; }
 

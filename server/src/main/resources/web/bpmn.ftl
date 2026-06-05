@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="content-type" content="text/html; charset=utf-8">

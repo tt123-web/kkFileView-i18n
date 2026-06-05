@@ -8,6 +8,7 @@ import cn.keking.service.FilePreview;
 import cn.keking.service.PdfToJpgService;
 import cn.keking.utils.DownloadUtils;
 import cn.keking.utils.FileConvertStatusManager;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.WebUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.EncryptedDocumentException;
@@ -19,6 +20,7 @@ import org.springframework.util.ObjectUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -61,7 +63,8 @@ public class PdfFilePreviewImpl implements FilePreview {
         String cacheName = pdfName+officePreviewType;
         String filePassword = fileAttribute.getFilePassword();  // 获取密码
         if("demo.pdf".equals(pdfName)){
-            return otherFilePreview.notSupportedFile(model, fileAttribute, "不能使用该文件名，请更换其他文件名在进行转换");
+            return otherFilePreview.notSupportedFile(model, fileAttribute,
+                    I18nUtils.message("error.pdf.reservedName", "不能使用该文件名，请更换其他文件名在进行转换"));
         }
         // 查询转换状态
         String statusResult = officefilepreviewimpl.checkAndHandleConvertStatus(model, pdfName, cacheName, fileAttribute);
@@ -104,11 +107,12 @@ public class PdfFilePreviewImpl implements FilePreview {
                     // 返回等待页面
                     model.addAttribute("fileName", pdfName);
 					model.addAttribute("time", refreshSchedule);
-                    model.addAttribute("message", "文件正在转换中，请稍候...");
+                    model.addAttribute("message", I18nUtils.message("conversion.waiting.file", "文件正在转换中，请稍候..."));
                     return WAITING_FILE_PREVIEW_PAGE;
                 } catch (Exception e) {
                     logger.error("Failed to start PDF conversion: {}", originFilePath, e);
-                    return otherFilePreview.notSupportedFile(model, fileAttribute, "PDF转换异常，请联系管理员");
+                    return otherFilePreview.notSupportedFile(model, fileAttribute,
+                            I18nUtils.message("error.convert.pdf.start", "PDF转换异常，请联系管理员"));
                 }
             } else {
                 // 如果已有缓存，直接渲染预览
@@ -164,12 +168,15 @@ public class PdfFilePreviewImpl implements FilePreview {
     private void startAsyncPdfConversion(String originFilePath, String outFilePath,
                                          String cacheName, String pdfName,
                                          FileAttribute fileAttribute) {
+        Locale locale = I18nUtils.currentLocale();
+        FileConvertStatusManager.startConvert(cacheName, locale);
         // 启动异步转换
         CompletableFuture<List<String>> conversionFuture = CompletableFuture.supplyAsync(() -> {
             try {
                 // 更新状态
-                FileConvertStatusManager.startConvert(cacheName);
-                FileConvertStatusManager.updateProgress(cacheName, "正在启动PDF转换", 10);
+                FileConvertStatusManager.startConvert(cacheName, locale);
+                FileConvertStatusManager.updateProgress(cacheName,
+                        I18nUtils.message(locale, "convert.progress.pdf.starting", "正在启动PDF转换"), 10, locale);
 
                 List<String> imageUrls = pdftojpgservice.pdf2jpg(originFilePath, outFilePath,
                         fileAttribute);
@@ -180,12 +187,14 @@ public class PdfFilePreviewImpl implements FilePreview {
                     if (ConfigConstants.isCacheEnabled() && (ObjectUtils.isEmpty(filePassword) || usePasswordCache)) {
                         fileHandlerService.addConvertedFile(cacheName, fileHandlerService.getRelativePath(outFilePath));
                     }
-                    FileConvertStatusManager.updateProgress(cacheName, "转换完成", 100);
+                    FileConvertStatusManager.updateProgress(cacheName,
+                            I18nUtils.message(locale, "convert.progress.completed", "转换完成"), 100, locale);
                     // 短暂延迟后清理状态
                     FileConvertStatusManager.convertSuccess(cacheName);
                     return imageUrls;
                 } else {
-                    FileConvertStatusManager.markError(cacheName, "PDF转换失败，未生成图片");
+                    FileConvertStatusManager.markError(cacheName,
+                            I18nUtils.message(locale, "convert.error.pdf.noImage", "PDF转换失败，未生成图片"), locale);
                     return null;
                 }
             } catch (Exception e) {
@@ -203,7 +212,8 @@ public class PdfFilePreviewImpl implements FilePreview {
                 // 检查是否已经标记为超时
                 FileConvertStatusManager.ConvertStatus status = FileConvertStatusManager.getConvertStatus(cacheName);
                 if (status == null || status.getStatus() != FileConvertStatusManager.Status.TIMEOUT) {
-                    FileConvertStatusManager.markError(cacheName, "转换失败: " + e.getMessage());
+                    FileConvertStatusManager.markError(cacheName,
+                            I18nUtils.message(locale, "convert.error.failed", "转换失败: {0}", e.getMessage()), locale);
                 }
                 return null;
             }
@@ -234,7 +244,8 @@ public class PdfFilePreviewImpl implements FilePreview {
                 imageUrls = fileHandlerService.loadPdf2jpgCache(outFilePath);
             }
             if (imageUrls == null || imageUrls.isEmpty()) {
-                return otherFilePreview.notSupportedFile(model, fileAttribute, "PDF转换缓存异常，请联系管理员");
+                return otherFilePreview.notSupportedFile(model, fileAttribute,
+                        I18nUtils.message("error.convert.pdf.cache", "PDF转换缓存异常，请联系管理员"));
             }
 
             model.addAttribute("imgUrls", imageUrls);
@@ -247,7 +258,8 @@ public class PdfFilePreviewImpl implements FilePreview {
             }
         } catch (Exception e) {
             logger.error("渲染PDF预览页面失败: {}", cacheName, e);
-            return otherFilePreview.notSupportedFile(model, fileAttribute, "渲染预览页面异常，请联系管理员");
+            return otherFilePreview.notSupportedFile(model, fileAttribute,
+                    I18nUtils.message("error.render.preview", "渲染预览页面异常，请联系管理员"));
         }
     }
 

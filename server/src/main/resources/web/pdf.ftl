@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
-    <title>PDF预览</title>
+    <title>${i18n.msg("preview.title.pdf")}</title>
     <#include "*/commonHeader.ftl">
     <script src="js/base64.min.js" type="text/javascript"></script>
     <style>
@@ -42,7 +42,7 @@
 <iframe id="pdfFrame" src="about:blank"></iframe>
 
 <#if "false" == switchDisabled>
-    <img class="img-preview" src="images/jpg.svg" alt="使用图片预览" title="使用图片预览" onclick="goForImage()"/>
+    <img class="img-preview" src="images/jpg.svg" alt="${i18n.msg("preview.alt.imageMode")}" title="${i18n.msg("preview.alt.imageMode")}" onclick="goForImage()"/>
 </#if>
 
 <script type="text/javascript">
@@ -63,6 +63,7 @@
     viewerUrl += "&disableediting=${pdfDisableEditing}";
     viewerUrl += "&watermarktxt=" + watermarkEncoded;
     viewerUrl += "&pdfhighlightall=" + highlightEncoded;
+    viewerUrl += "&lang=" + encodeURIComponent('${currentLangTag!"zh-CN"}');
     viewerUrl += "#page=${page}";   // ?c 确保数字不包含千位分隔符
 <#if "true" == pdfSidebarOpen>
 	viewerUrl += "&pagemode=thumbs";

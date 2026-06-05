@@ -126,6 +126,55 @@
       </main>
     </section>
   </div>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const lang = (params.get("lang") || "").toLowerCase();
+      if (lang !== "en" && !lang.startsWith("en-")) {
+        return;
+      }
+
+      document.documentElement.lang = "en";
+      document.title = "OFD Viewer";
+
+      const labels = {
+        openFile: "Open",
+        zoomIn: "Zoom in",
+        zoomSelect: "Zoom",
+        zoomOut: "Zoom out",
+        firstPage: "First page",
+        prePage: "Previous page",
+        nextPage: "Next page",
+        lastPage: "Last page",
+        print: "Print"
+      };
+      Object.keys(labels).forEach(function (id) {
+        const element = document.getElementById(id);
+        if (element) {
+          element.title = labels[id];
+        }
+      });
+
+      const widthOption = document.querySelector('#zoomValue option[value="width"]');
+      if (widthOption) {
+        widthOption.textContent = "Fit to width";
+      }
+
+      const noscript = document.querySelector("noscript strong");
+      if (noscript) {
+        noscript.textContent = "Sorry, cnofd.js cannot work without JavaScript. Please enable JavaScript to continue.";
+      }
+
+      const originalAlert = window.alert;
+      window.alert = function (message) {
+        const text = String(message || "")
+          .replace("仅支持ofd文件类型！", "Only OFD files are supported.")
+          .replace("文件大小超过100MB！", "File size exceeds 100 MB.")
+          .replace("OFD打开失败！", "Failed to open OFD.");
+        return originalAlert.call(window, text);
+      };
+    })();
+  </script>
   <script src="js/cnofd-view.js"></script>
 </body>
 </html>

@@ -9,6 +9,54 @@
         <title>msg</title>
         <script defer="defer" src="js/main.e3817dca.js"></script>
         <link href="css/main.4efb37a3.css" rel="stylesheet">
+        <script>
+            (function () {
+                const params = new URLSearchParams(window.location.search);
+                const lang = (params.get("lang") || "").toLowerCase();
+                if (lang !== "en" && !lang.startsWith("en-")) {
+                    return;
+                }
+
+                document.documentElement.lang = "en";
+                document.title = "MSG Preview";
+
+                const labels = {
+                    "发件人": "From",
+                    "收件人": "To",
+                    "抄送": "Cc",
+                    "密送": "Bcc",
+                    "主题": "Subject",
+                    "日期": "Date",
+                    "附件": "Attachments",
+                    "正文": "Body",
+                    "没有附件": "No attachments"
+                };
+
+                function translateTextNodes(root) {
+                    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                    const nodes = [];
+                    while (walker.nextNode()) {
+                        nodes.push(walker.currentNode);
+                    }
+                    nodes.forEach(function (node) {
+                        const text = node.nodeValue.trim();
+                        if (labels[text]) {
+                            node.nodeValue = node.nodeValue.replace(text, labels[text]);
+                        }
+                    });
+                }
+
+                function applyLabels() {
+                    translateTextNodes(document.body);
+                }
+
+                document.addEventListener("DOMContentLoaded", applyLabels);
+                new MutationObserver(applyLabels).observe(document.documentElement, {
+                    childList: true,
+                    subtree: true
+                });
+            })();
+        </script>
     </head>
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>

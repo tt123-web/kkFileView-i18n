@@ -52,13 +52,13 @@ public class DownloadUtils {
         if (KkFileUtils.isIllegalFileName(realPath)) {
             response.setCode(1);
             response.setContent(null);
-            response.setMsg("下载失败:文件名不合法!" + urlStr);
+            response.setMsg(I18nUtils.message("error.download.illegalFileName", "下载失败:文件名不合法!{0}", urlStr));
             return response;
         }
         if (!KkFileUtils.isAllowedUpload(realPath)) {
             response.setCode(1);
             response.setContent(null);
-            response.setMsg("下载失败:不支持的类型!" + urlStr);
+            response.setMsg(I18nUtils.message("error.download.unsupportedType", "下载失败:不支持的类型!{0}", urlStr));
             return response;
         }
         if (fileAttribute.isCompressFile()) {
@@ -90,7 +90,8 @@ public class DownloadUtils {
                                 logger.error("文件类型错误，期望二进制文件但接收到文本类型，url: {}, Content-Type: {}",
                                         finalUrlStr, contentType);
                                 hasMimeError[0] = true;
-                                mimeErrorMessage[0] = "期望二进制文件但接收到文本类型，Content-Type: " + contentType;
+                                mimeErrorMessage[0] = I18nUtils.message("error.mime.expectedBinary",
+                                        "期望二进制文件但接收到文本类型，Content-Type: {0}", contentType);
                                 return;
                             }
                         }
@@ -114,7 +115,7 @@ public class DownloadUtils {
                     handleFileProtocol(url, realPath);
                 } else {
                     response.setCode(1);
-                    response.setMsg("url不能识别url" + urlStr);
+                    response.setMsg(I18nUtils.message("error.url.unrecognized", "url不能识别url{0}", urlStr));
                     return response;
                 }
             }
@@ -127,9 +128,10 @@ public class DownloadUtils {
             response.setCode(1);
             response.setContent(null);
             if (e.getStatusCode().is4xxClientError()) {
-                response.setMsg("文件不存在或无法访问 (HTTP " + e.getStatusCode() + ")");
+                response.setMsg(I18nUtils.message("error.file.notFoundOrInaccessible.http",
+                        "文件不存在或无法访问 (HTTP {0})", e.getStatusCode()));
             } else {
-                response.setMsg("下载失败: " + e.getMessage());
+                response.setMsg(I18nUtils.message("error.download.failed.detail", "下载失败: {0}", e.getMessage()));
             }
             return response;
         } catch (IOException | GalimatiasParseException e) {
@@ -137,7 +139,7 @@ public class DownloadUtils {
             response.setCode(1);
             response.setContent(null);
             if (e instanceof FileNotFoundException) {
-                response.setMsg("文件不存在!!!");
+                response.setMsg(I18nUtils.message("error.file.notFoundOrInaccessible", "文件不存在或无法访问"));
             } else {
                 response.setMsg(e.getMessage());
             }
@@ -146,7 +148,7 @@ public class DownloadUtils {
             logger.error("下载文件时发生未知异常，url：{}", urlStr, e);
             response.setCode(1);
             response.setContent(null);
-            response.setMsg("下载失败: " + e.getMessage());
+            response.setMsg(I18nUtils.message("error.download.failed.detail", "下载失败: {0}", e.getMessage()));
             return response;
         }
     }
@@ -155,10 +157,10 @@ public class DownloadUtils {
     private static void handleFileProtocol(URL url, String targetPath) throws IOException {
         File sourceFile = new File(url.getPath());
         if (!sourceFile.exists()) {
-            throw new FileNotFoundException("本地文件不存在: " + url.getPath());
+            throw new FileNotFoundException(I18nUtils.message("error.localFile.notFound", "本地文件不存在: {0}", url.getPath()));
         }
         if (!sourceFile.isFile()) {
-            throw new IOException("路径不是文件: " + url.getPath());
+            throw new IOException(I18nUtils.message("error.localFile.notFile", "路径不是文件: {0}", url.getPath()));
         }
 
         File targetFile = new File(targetPath);

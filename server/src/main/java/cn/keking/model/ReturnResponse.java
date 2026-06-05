@@ -1,5 +1,7 @@
 package cn.keking.model;
 
+import cn.keking.utils.I18nUtils;
+
 import java.io.Serializable;
 
 /**
@@ -39,7 +41,7 @@ public class ReturnResponse<T> implements Serializable {
     }
 
     public static ReturnResponse<Object> failure(String errMsg) {
-        return new ReturnResponse<>(FAILURE_CODE, errMsg, null);
+        return new ReturnResponse<>(FAILURE_CODE, I18nUtils.localizeKnownMessage(errMsg), null);
     }
 
     public static ReturnResponse<Object> failure() {
@@ -75,7 +77,7 @@ public class ReturnResponse<T> implements Serializable {
     }
 
     public void setMsg(String msg) {
-        this.msg = msg;
+        this.msg = I18nUtils.localizeKnownMessage(msg);
     }
 
     public T getContent() {

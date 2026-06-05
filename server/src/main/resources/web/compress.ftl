@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>${file.name}压缩包预览</title>
+    <title>${i18n.msg("preview.title.name.compress")?replace("{0}", file.name)}</title>
     <script src="js/jquery-3.6.1.min.js"></script>
     <#include "*/commonHeader.ftl">
     <script src="js/base64.min.js" type="text/javascript"></script>
@@ -392,9 +392,10 @@
         }
 
         .preview-frame {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
-            min-height: 520px;
             border: 0;
             background: #ffffff;
         }
@@ -578,7 +579,7 @@
                 display: none;
             }
 
-            .preview-frame {
+            .preview-frame-wrap {
                 min-height: 460px;
             }
         }
@@ -619,38 +620,38 @@
         <aside class="panel tree-panel">
             <div class="panel-header">
                 <div class="tree-header-main">
-                    <h2 class="panel-title">压缩包目录</h2>
+                    <h2 class="panel-title">${i18n.msg("compress.tree.title")}</h2>
                 </div>
                 <div class="tree-header-actions">
-                    <span id="treeStatus" class="status-pill is-loading">目录加载中</span>
-                    <button id="toggleTreePanel" class="sidebar-toggle" type="button" aria-expanded="true" aria-label="收起目录栏">
+                    <span id="treeStatus" class="status-pill is-loading">${i18n.msg("compress.tree.status.loading")}</span>
+                    <button id="toggleTreePanel" class="sidebar-toggle" type="button" aria-expanded="true" aria-label="${i18n.msg("compress.tree.collapse")}">
                         <span id="toggleTreePanelIcon" class="sidebar-toggle-icon">&lt;</span>
                     </button>
                 </div>
             </div>
 
             <div class="tree-panel-body">
-                <div id="treeSummary" class="tree-summary">正在准备目录结构...</div>
+                <div id="treeSummary" class="tree-summary">${i18n.msg("compress.tree.summary.loading")}</div>
 
                 <div id="treeLoading" class="state-block">
                     <div class="spinner"></div>
                     <div>
-                        <div class="state-title">正在加载压缩包目录</div>
-                        <div class="state-text">目录数据准备完成后，会在左侧展示文件树。你可以直接点击包内文件，在右侧查看预览。</div>
+                        <div class="state-title">${i18n.msg("compress.tree.loading.title")}</div>
+                        <div class="state-text">${i18n.msg("compress.tree.loading.text")}</div>
                     </div>
                 </div>
 
                 <div id="treeError" class="state-block hidden">
                     <div>
-                        <div class="state-title">目录加载失败</div>
-                        <div class="state-text">暂时无法读取压缩包目录结构，请稍后重试。</div>
+                        <div class="state-title">${i18n.msg("compress.tree.error.title")}</div>
+                        <div class="state-text">${i18n.msg("compress.tree.error.text")}</div>
                     </div>
-                    <button id="retryTree" class="btn-inline" type="button">重新加载目录</button>
+                    <button id="retryTree" class="btn-inline" type="button">${i18n.msg("compress.tree.retry")}</button>
                 </div>
 
                 <div id="treeEmpty" class="state-block hidden">
-                    <div class="state-title">目录为空</div>
-                    <div class="state-text">当前压缩包内没有可展示的目录项。</div>
+                    <div class="state-title">${i18n.msg("compress.tree.empty.title")}</div>
+                    <div class="state-text">${i18n.msg("compress.tree.summary.empty")}</div>
                 </div>
 
                 <div id="treeShell" class="tree-shell hidden">
@@ -664,21 +665,21 @@
                 <div>
                     <div class="preview-title-row">
                         <h2 class="panel-title">kkFileView</h2>
-                        <p id="previewFile" class="preview-file">未选择文件</p>
+                        <p id="previewFile" class="preview-file">${i18n.msg("compress.preview.noFile")}</p>
                     </div>
                 </div>
-                <span id="previewStatus" class="status-pill">等待选择文件</span>
+                <span id="previewStatus" class="status-pill">${i18n.msg("compress.preview.status.waiting")}</span>
             </div>
 
             <div class="preview-panel-body">
                 <div id="previewPlaceholder" class="preview-placeholder">
                     <div class="preview-card">
-                        <h3>选择文件后可在此预览</h3>
-                        <p>支持在当前页面预览压缩包内的文本、图片、PDF、Office 等文件。</p>
+                        <h3>${i18n.msg("compress.preview.placeholder.title")}</h3>
+                        <p>${i18n.msg("compress.preview.placeholder.text")}</p>
                         <div class="preview-tips">
-                            <span>文本预览</span>
-                            <span>图片预览</span>
-                            <span>Office 预览</span>
+                            <span>${i18n.msg("compress.preview.tip.text")}</span>
+                            <span>${i18n.msg("compress.preview.tip.image")}</span>
+                            <span>${i18n.msg("compress.preview.tip.office")}</span>
                         </div>
                     </div>
                 </div>
@@ -686,9 +687,9 @@
                 <div id="previewFrameWrap" class="preview-frame-wrap hidden">
                     <div id="previewLoading" class="preview-loading hidden">
                         <div class="spinner"></div>
-                        <span>预览加载中...</span>
+                        <span>${i18n.msg("compress.preview.loading")}</span>
                     </div>
-                    <iframe id="previewFrame" class="preview-frame is-loading" title="压缩包内文件预览"></iframe>
+                    <iframe id="previewFrame" class="preview-frame is-loading" title="${i18n.msg("compress.preview.iframeTitle")}"></iframe>
                 </div>
             </div>
         </section>
@@ -735,6 +736,22 @@
     var previewFrameWrapEl = document.getElementById("previewFrameWrap");
     var previewFrameEl = document.getElementById("previewFrame");
     var previewLoadingEl = document.getElementById("previewLoading");
+    var compressMessages = {
+        noFile: '${i18n.msg("compress.preview.noFile")?js_string}',
+        expandTree: '${i18n.msg("compress.tree.expand")?js_string}',
+        collapseTree: '${i18n.msg("compress.tree.collapse")?js_string}',
+        summaryReady: '${i18n.msg("compress.tree.summary.ready")?js_string}',
+        summaryLoading: '${i18n.msg("compress.tree.summary.loading")?js_string}',
+        summaryEmpty: '${i18n.msg("compress.tree.summary.empty")?js_string}',
+        summaryError: '${i18n.msg("compress.tree.summary.error")?js_string}',
+        statusWaiting: '${i18n.msg("compress.preview.status.waiting")?js_string}',
+        statusPreviewLoading: '${i18n.msg("compress.preview.status.loading")?js_string}',
+        statusPreviewLoaded: '${i18n.msg("compress.preview.status.loaded")?js_string}',
+        statusTreeLoading: '${i18n.msg("compress.tree.status.loading")?js_string}',
+        statusTreeReady: '${i18n.msg("compress.tree.status.ready")?js_string}',
+        statusTreeEmpty: '${i18n.msg("compress.tree.status.empty")?js_string}',
+        statusTreeError: '${i18n.msg("compress.tree.status.error")?js_string}'
+    };
 
     function isNotEmpty(value) {
         return value !== null && value !== undefined && value !== "" && value !== 0 && !(value instanceof Array && value.length === 0) && !isNaN(value);
@@ -769,13 +786,13 @@
     }
 
     function setPreviewFile(name) {
-        previewFileEl.textContent = name || "未选择文件";
+        previewFileEl.textContent = name || compressMessages.noFile;
     }
 
     function setTreeCollapsed(collapsed) {
         workspaceEl.classList.toggle("is-tree-collapsed", collapsed);
         toggleTreePanelEl.setAttribute("aria-expanded", collapsed ? "false" : "true");
-        toggleTreePanelEl.setAttribute("aria-label", collapsed ? "展开目录栏" : "收起目录栏");
+        toggleTreePanelEl.setAttribute("aria-label", collapsed ? compressMessages.expandTree : compressMessages.collapseTree);
         toggleTreePanelIconEl.textContent = collapsed ? ">" : "<";
     }
 
@@ -874,7 +891,9 @@
 
     function updateTreeSummary(nodes) {
         var stats = countTreeStats(nodes);
-        treeSummaryEl.textContent = "共 " + stats.folders + " 个目录，" + stats.files + " 个文件。";
+        treeSummaryEl.textContent = compressMessages.summaryReady
+            .replace("{folders}", stats.folders)
+            .replace("{files}", stats.files);
     }
 
     function buildPreviewUrl(treeNode) {
@@ -883,6 +902,7 @@
         if (isNotEmpty(keyword)) {
             previewUrl += "&watermarkTxt=" + encodeURIComponent(keyword);
         }
+        previewUrl += "&lang=${currentLang!'zh'}";
         previewUrl += "&key=${kkkey}";
         return previewUrl;
     }
@@ -894,7 +914,7 @@
         previewFrameEl.classList.add("is-loading");
         previewFrameEl.removeAttribute("src");
         setPreviewFile("");
-        setPreviewStatus("等待选择文件", "");
+        setPreviewStatus(compressMessages.statusWaiting, "");
     }
 
     function loadPreview(treeNode) {
@@ -903,7 +923,7 @@
         previewLoadingEl.classList.remove("hidden");
         previewFrameEl.classList.add("is-loading");
         setPreviewFile(treeNode.name);
-        setPreviewStatus("正在加载预览", "is-preview");
+        setPreviewStatus(compressMessages.statusPreviewLoading, "is-preview");
         previewFrameEl.src = buildPreviewUrl(treeNode);
     }
 
@@ -932,21 +952,21 @@
         treeNodes = normalizeTreeNodes(res || []);
         if (!treeNodes.length) {
             showTreeState("empty");
-            setTreeStatus("目录为空", "is-error");
-            treeSummaryEl.textContent = "当前压缩包内没有可展示的目录项。";
+            setTreeStatus(compressMessages.statusTreeEmpty, "is-error");
+            treeSummaryEl.textContent = compressMessages.summaryEmpty;
             return;
         }
         zTreeObj = $.fn.zTree.init($("#treeDemo"), settings, treeNodes);
         expandTopLevelNodes();
         updateTreeSummary(treeNodes);
         showTreeState("ready");
-        setTreeStatus("目录已就绪", "is-ready");
+        setTreeStatus(compressMessages.statusTreeReady, "is-ready");
     }
 
     function loadTree() {
         var url = "http://" + '${fileTree}';
-        setTreeStatus("目录加载中", "is-loading");
-        treeSummaryEl.textContent = "正在准备目录结构...";
+        setTreeStatus(compressMessages.statusTreeLoading, "is-loading");
+        treeSummaryEl.textContent = compressMessages.summaryLoading;
         showTreeState("loading");
         $.ajax({
             type: "get",
@@ -956,8 +976,8 @@
             },
             error: function () {
                 showTreeState("error");
-                setTreeStatus("目录加载失败", "is-error");
-                treeSummaryEl.textContent = "目录读取失败，请重试。";
+                setTreeStatus(compressMessages.statusTreeError, "is-error");
+                treeSummaryEl.textContent = compressMessages.summaryError;
             }
         });
     }
@@ -973,7 +993,7 @@
     previewFrameEl.addEventListener("load", function () {
         previewLoadingEl.classList.add("hidden");
         previewFrameEl.classList.remove("is-loading");
-        setPreviewStatus("预览已加载", "is-ready");
+        setPreviewStatus(compressMessages.statusPreviewLoaded, "is-ready");
     });
 
     $(document).ready(function () {

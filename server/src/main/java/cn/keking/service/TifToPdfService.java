@@ -2,6 +2,7 @@ package cn.keking.service;
 
 import cn.keking.config.ConfigConstants;
 import cn.keking.utils.FileConvertStatusManager;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.WebUtils;
 import cn.keking.web.filter.BaseUrlFilter;
 import jakarta.annotation.PostConstruct;
@@ -99,14 +100,15 @@ public class TifToPdfService {
 
         File tiffFile = new File(strInputFile);
         if (!tiffFile.exists()) {
-            throw new FileNotFoundException("文件不存在: " + strInputFile);
+            throw new FileNotFoundException(I18nUtils.message("convert.error.fileNotFound", "文件不存在: {0}", strInputFile));
         }
 
         File outputDir = new File(outputDirPath);
         if (!outputDir.exists() && !outputDir.mkdirs()) {
-            throw new IOException("创建目录失败: " + outputDirPath);
+            throw new IOException(I18nUtils.message("convert.error.createDirectory", "创建目录失败: {0}", outputDirPath));
         }
-        FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 30);
+        FileConvertStatusManager.updateProgress(cacheName,
+                I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 30);
         // 加载所有图片
         List<BufferedImage> images;
         try {
@@ -122,12 +124,14 @@ public class TifToPdfService {
             logger.warn("TIF文件没有可转换的页面: {}", strInputFile);
             return Collections.emptyList();
         }
-        FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 50);
+        FileConvertStatusManager.updateProgress(cacheName,
+                I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 50);
         List<String> result = convertPagesVirtualThreads(images, outputDirPath, baseUrl, forceUpdatedCache);
 
         Duration totalTime = Duration.between(totalStart, Instant.now());
         logger.info("TIF转换PNG完成，总页数: {}, 总耗时: {}ms", pageCount, totalTime.toMillis());
-        FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 100);
+        FileConvertStatusManager.updateProgress(cacheName,
+                I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 100);
         return result;
     }
 
@@ -166,7 +170,7 @@ public class TifToPdfService {
 
                                 boolean writeSuccess = ImageIO.write(image, "png", outputFile);
                                 if (!writeSuccess) {
-                                    throw new IOException("无法写入PNG格式");
+                                    throw new IOException(I18nUtils.message("convert.error.writePng", "无法写入PNG格式"));
                                 }
                                 successCount.incrementAndGet();
                             } else {
@@ -225,7 +229,8 @@ public class TifToPdfService {
                 logger.info("PDF文件已存在，跳过转换: {}", strPdfFile);
                 return;
             }
-            FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 30);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 30);
             boolean result = performTifToPdfConversionVirtual(strJpgFile, strPdfFile,fileName,cacheName);
             Duration elapsedTime = Duration.between(startTime, Instant.now());
 
@@ -233,7 +238,7 @@ public class TifToPdfService {
                     result ? "成功" : "失败", fileName, elapsedTime.toMillis());
 
             if (!result) {
-                throw new Exception("TIF转PDF失败");
+                throw new Exception(I18nUtils.message("convert.error.tifToPdf", "TIF转PDF失败"));
             }
         } catch (Exception e) {
             logger.error("TIF转PDF失败: {}, 耗时: {}ms", fileName,
@@ -258,14 +263,16 @@ public class TifToPdfService {
                 logger.warn("TIFF文件没有可转换的页面: {}", strJpgFile);
                 return false;
             }
-            FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 30);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 30);
             int pageCount = images.size();
             AtomicInteger processedCount = new AtomicInteger(0);
             AtomicInteger errorCount = new AtomicInteger(0);
 
             // 创建页面处理结果的列表
             List<CompletableFuture<ProcessedPageResult>> futures = new ArrayList<>(pageCount);
-            FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 50);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 50);
             // 为每个页面创建处理任务
             for (int pageIndex = 0; pageIndex < pageCount; pageIndex++) {
                 final int currentPageIndex = pageIndex;
@@ -287,7 +294,8 @@ public class TifToPdfService {
 
                 futures.add(future);
             }
-            FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 70);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 70);
             // 等待所有任务完成
             CompletableFuture<Void> allFutures = CompletableFuture.allOf(
                     futures.toArray(new CompletableFuture[0])
@@ -333,7 +341,8 @@ public class TifToPdfService {
                     errorCount.incrementAndGet();
                 }
             }
-            FileConvertStatusManager.updateProgress(cacheName, "正在转换TIF为PDF", 100);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.tif.toPdf", "正在转换TIF为PDF"), 100);
             // 保存PDF
             document.save(strPdfFile);
 

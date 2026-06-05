@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
-    <title>XML预览器</title>
+    <title>${i18n.msg("preview.title.xml")}</title>
     <#include  "*/commonHeader.ftl">
     <script src="js/jquery-3.6.1.min.js" type="text/javascript"></script>
     <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css"/>
@@ -85,10 +85,10 @@
                 </h4>
                 <div class="btn-group" role="group">
                     <button type="button" id="treeViewBtn" class="btn btn-primary active">
-                        <span class="glyphicon glyphicon-tree-conifer"></span> 树状视图
+                        <span class="glyphicon glyphicon-tree-conifer"></span> ${i18n.msg("xml.treeView")}
                     </button>
                     <button type="button" id="textViewBtn" class="btn btn-default">
-                        <span class="glyphicon glyphicon-align-left"></span> 文本视图
+                        <span class="glyphicon glyphicon-align-left"></span> ${i18n.msg("xml.textView")}
                     </button>
                 </div>
             </div>
@@ -101,6 +101,18 @@
 </div>
 
 <script>
+    var xmlMessages = {
+        treeParseErrorLog: '${i18n.msg("xml.treeParseErrorLog")?js_string}',
+        warningLabel: '${i18n.msg("xml.warningLabel")?js_string}',
+        treeParseWarning: '${i18n.msg("xml.treeParseWarning")?js_string}',
+        errorInfo: '${i18n.msg("xml.errorInfo")?js_string}',
+        processErrorLog: '${i18n.msg("xml.processErrorLog")?js_string}',
+        errorLabel: '${i18n.msg("xml.errorLabel")?js_string}',
+        parseFailed: '${i18n.msg("xml.parseFailed")?js_string}',
+        checkFormat: '${i18n.msg("xml.checkFormat")?js_string}',
+        formatting: '${i18n.msg("xml.formatting")?js_string}'
+    };
+
     // XML格式化函数
     function formatXml(xml, indentChars = '  ') {
         let formatted = '';
@@ -227,29 +239,29 @@
                 // 为树状视图添加交互功能
                 enhanceTreeView();
             } catch (treeError) {
-                console.error("树状视图解析错误:", treeError);
+                console.error(xmlMessages.treeParseErrorLog, treeError);
                 $("#treeView").html(
                     '<div class="alert alert-warning">' +
-                    '<strong>警告：</strong>无法生成树状视图，XML格式可能不正确。<br>' +
-                    '错误信息：' + treeError.message +
+                    '<strong>' + xmlMessages.warningLabel + '</strong>' + xmlMessages.treeParseWarning + '<br>' +
+                    xmlMessages.errorInfo + treeError.message +
                     '</div>'
                 );
             }
             
         } catch (error) {
-            console.error("XML处理错误:", error);
+            console.error(xmlMessages.processErrorLog, error);
             $("#textView").html(
                 '<div class="alert alert-danger">' +
-                '<strong>错误：</strong>无法解析XML数据。<br>' +
-                '请检查XML格式是否正确。<br>' +
-                '错误信息：' + error.message +
+                '<strong>' + xmlMessages.errorLabel + '</strong>' + xmlMessages.parseFailed + '<br>' +
+                xmlMessages.checkFormat + '<br>' +
+                xmlMessages.errorInfo + error.message +
                 '</div>'
             );
             $("#treeView").html(
                 '<div class="alert alert-danger">' +
-                '<strong>错误：</strong>无法解析XML数据。<br>' +
-                '请检查XML格式是否正确。<br>' +
-                '错误信息：' + error.message +
+                '<strong>' + xmlMessages.errorLabel + '</strong>' + xmlMessages.parseFailed + '<br>' +
+                xmlMessages.checkFormat + '<br>' +
+                xmlMessages.errorInfo + error.message +
                 '</div>'
             );
         }
@@ -292,7 +304,7 @@
         // 如果XML内容很大，显示加载提示
         var textData = $("#textData").val();
         if (textData && textData.length > 100000) { // 大约100KB
-            $("#textView").html('<div class="alert alert-info">正在格式化XML内容，请稍候...</div>');
+            $("#textView").html('<div class="alert alert-info">' + xmlMessages.formatting + '</div>');
         }
     });
 </script>

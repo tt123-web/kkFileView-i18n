@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
-    <title>${file.name}普通文本预览</title>
+    <title>${i18n.msg("preview.title.name.text")?replace("{0}", file.name)}</title>
     <#include "*/commonHeader.ftl">
     <script src="js/jquery-3.6.1.min.js" type="text/javascript"></script>
     <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css"/>
@@ -32,6 +32,16 @@
     </div>
 </div>
 <script type="text/javascript">
+    var txtMessages = {
+        decodeFailedLog: '${i18n.msg("txt.decodeFailedLog")?js_string}',
+        decodeFailed: '${i18n.msg("txt.decodeFailed")?js_string}',
+        initLog: '${i18n.msg("txt.initLog")?js_string}',
+        pageInitSuccess: '${i18n.msg("txt.pageInitSuccess")?js_string}',
+        pageInitFailed: '${i18n.msg("txt.pageInitFailed")?js_string}',
+        paginationUndefined: '${i18n.msg("txt.paginationUndefined")?js_string}',
+        paginationLoadFailed: '${i18n.msg("txt.paginationLoadFailed")?js_string}'
+    };
+
     // 确保DOM加载完成
     document.addEventListener('DOMContentLoaded', function() {
         // 解码Base64数据
@@ -40,8 +50,8 @@
         try {
             s = Base64.decode(base64data);
         } catch(e) {
-            console.error("Base64解码失败:", e);
-            s = "内容解码失败";
+            console.error(txtMessages.decodeFailedLog, e);
+            s = txtMessages.decodeFailed;
         }
         
         // 获取参数
@@ -50,7 +60,7 @@
         var page = '${page}' || 1;
         var txt = "txt";
         
-        console.log("初始化分页，参数:", { 
+        console.log(txtMessages.initLog, {
             contentLength: s.length, 
             kkkeyword: kkkeyword, 
             Length: Length, 
@@ -62,14 +72,14 @@
         if (typeof DHTMLpagenation === 'function') {
             try {
                 DHTMLpagenation(s, kkkeyword, Length, page, txt);
-                console.log("分页初始化成功");
+                console.log(txtMessages.pageInitSuccess);
             } catch(e) {
-                console.error("分页初始化失败:", e);
-                document.getElementById("divContent").innerHTML = "分页初始化失败: " + e.message;
+                console.error(txtMessages.pageInitFailed, e);
+                document.getElementById("divContent").innerHTML = txtMessages.pageInitFailed + " " + e.message;
             }
         } else {
-            console.error("DHTMLpagenation函数未定义");
-            document.getElementById("divContent").innerHTML = "分页功能加载失败，请刷新页面重试";
+            console.error(txtMessages.paginationUndefined);
+            document.getElementById("divContent").innerHTML = txtMessages.paginationLoadFailed;
         }
     });
     

@@ -2,6 +2,7 @@ package cn.keking.service.impl;
 
 import cn.keking.model.FileAttribute;
 import cn.keking.service.FilePreview;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
@@ -16,7 +17,7 @@ public class OtherFilePreviewImpl implements FilePreview {
 
     @Override
     public String filePreviewHandle(String url, Model model, FileAttribute fileAttribute) {
-        return this.notSupportedFile(model, fileAttribute, "系统还不支持该格式文件的在线预览");
+        return this.notSupportedFile(model, fileAttribute, I18nUtils.message("error.unsupported.format", "系统还不支持该格式文件的在线预览"));
     }
 
     /**
@@ -34,7 +35,7 @@ public class OtherFilePreviewImpl implements FilePreview {
      * @return 页面
      */
     public String notSupportedFile(Model model, String errMsg) {
-        return this.notSupportedFile(model, "未知", errMsg);
+        return this.notSupportedFile(model, I18nUtils.message("common.unknown", "未知"), errMsg);
     }
 
     /**
@@ -43,8 +44,8 @@ public class OtherFilePreviewImpl implements FilePreview {
      * @return 页面
      */
     public String notSupportedFile(Model model, String fileType, String errMsg) {
-        model.addAttribute("fileType",  KkFileUtils.htmlEscape(fileType));
-        model.addAttribute("msg", KkFileUtils.htmlEscape(errMsg));
+        model.addAttribute("fileType",  KkFileUtils.htmlEscape(I18nUtils.localizeKnownMessage(fileType)));
+        model.addAttribute("msg", KkFileUtils.htmlEscape(I18nUtils.localizeKnownMessage(errMsg)));
         return NOT_SUPPORTED_FILE_PAGE;
     }
 

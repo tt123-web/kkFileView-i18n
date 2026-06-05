@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="UTF-8" />
-    <title>${file.name}预览</title>
+    <title>${i18n.msg("preview.title.name.generic")?replace("{0}", file.name)}</title>
     <link rel='stylesheet' href='xlsx/plugins/css/pluginsCss.css' />
     <link rel='stylesheet' href='xlsx/plugins/plugins.css' />
     <link rel='stylesheet' href='xlsx/css/luckysheet.css' />
@@ -126,7 +126,7 @@
 <!-- 添加加载遮罩层 -->
 <div id="loading-overlay">
     <div class="spinner"></div>
-    <div class="loading-text">正在加载Excel文件...</div>
+    <div class="loading-text">${i18n.msg("officeweb.loading.excel")}</div>
     <div id="loading-progress">
         <div id="loading-bar"></div>
     </div>
@@ -134,22 +134,31 @@
 
 <!-- 错误提示 -->
 <div id="error-message" class="error-message">
-    <h3>加载失败</h3>
+    <h3>${i18n.msg("officeweb.loadFailed")}</h3>
     <p id="error-detail"></p>
-    <button onclick="retryLoad()" style="margin-top: 10px; padding: 8px 16px;">重试</button>
+    <button onclick="retryLoad()" style="margin-top: 10px; padding: 8px 16px;">${i18n.msg("officeweb.retry")}</button>
 </div>
 
-<div id="lucky-mask-demo" style="position: absolute;z-index: 1000000;left: 0px;top: 0px;bottom: 0px;right: 0px; background: rgba(255, 255, 255, 0.8); text-align: center;font-size: 40px;align-items:center;justify-content: center;display: none;">加载中</div>
+<div id="lucky-mask-demo" style="position: absolute;z-index: 1000000;left: 0px;top: 0px;bottom: 0px;right: 0px; background: rgba(255, 255, 255, 0.8); text-align: center;font-size: 40px;align-items:center;justify-content: center;display: none;">${i18n.msg("officeweb.loading")}</div>
 
 <p style="text-align:center;">
 <div id="button-area" style="display: none;">
-    <label><button onclick="tiaozhuan()">跳转HTML预览</button></label>
-    <button id="confirm-button" onclick="print()">打印</button>
+    <label><button onclick="tiaozhuan()">${i18n.msg("officeweb.htmlPreview")}</button></label>
+    <button id="confirm-button" onclick="print()">${i18n.msg("officeweb.print")}</button>
 </div>
 <div id="luckysheet" style="margin:0px;padding:0px;position:absolute;width:100%;left: 0px;top: 20px;bottom: 0px;outline: none;"></div>
 
 <script src="xlsx/luckyexcel.umd.js"></script>
 <script>
+    const officewebLang = '${((currentLang!"zh") == "en")?string("en","zh")}';
+    const officewebMessages = {
+        emptyUrl: '${i18n.msg("officeweb.emptyUrl")?js_string}',
+        loadFailedLog: '${i18n.msg("officeweb.loadFailedLog")?js_string}',
+        loadFailedPrefix: '${i18n.msg("officeweb.loadFailedPrefix")?js_string}',
+        readFailed: '${i18n.msg("officeweb.readFailed")?js_string}',
+        userCancelled: '${i18n.msg("officeweb.userCancelled")?js_string}'
+    };
+
     function tiaozhuan(){
         var test = window.location.href;
         test = test.replace(new RegExp("&officePreviewType=xlsx",("gm")),"");
@@ -216,7 +225,7 @@
             const name = '${file.name}';
             
             if (!value) {
-                showError('文件URL为空');
+                showError(officewebMessages.emptyUrl);
                 return;
             }
 
@@ -237,8 +246,8 @@
             }, 500);
             
         } catch (error) {
-            console.error('加载Excel失败:', error);
-            showError('加载失败: ' + error.message);
+            console.error(officewebMessages.loadFailedLog, error);
+            showError(officewebMessages.loadFailedPrefix + ' ' + error.message);
             isLoading = false;
         }
     }
@@ -253,7 +262,7 @@
                 try {
                     LuckyExcel.transformExcelToLuckyByUrl(value, name, function(exportJson, luckysheetfile){
                         if(exportJson.sheets==null || exportJson.sheets.length==0){
-                            reject(new Error("读取excel文件内容失败!"));
+                            reject(new Error(officewebMessages.readFailed));
                             return;
                         }
                         
@@ -265,7 +274,7 @@
                                 window.luckysheet.destroy();
                                 window.luckysheet.create({
                                     container: 'luckysheet',
-                                    lang: "zh",
+                                    lang: officewebLang,
                                     showtoolbarConfig:{
                                         image: true,
                                         print: true,
@@ -325,7 +334,7 @@
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape' && isLoading) {
             // 可以在这里添加取消加载的逻辑
-            console.log('用户取消了加载');
+            console.log(officewebMessages.userCancelled);
         }
     });
 </script>

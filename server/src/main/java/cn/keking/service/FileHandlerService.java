@@ -269,7 +269,7 @@ public class FileHandlerService {
         originFileName = KkFileUtils.htmlEscape(originFileName);  //文件名处理
         if (!KkFileUtils.validateFileNameLength(originFileName)) {
             // 处理逻辑：抛出异常、记录日志、返回错误等
-            throw new IllegalArgumentException("文件名超过系统限制");
+            throw new IllegalArgumentException(I18nUtils.message("error.file.nameTooLong", "文件名超过系统限制"));
         }
         boolean isHtmlView = suffix.equalsIgnoreCase("xls") || suffix.equalsIgnoreCase("xlsx") || suffix.equalsIgnoreCase("csv") || suffix.equalsIgnoreCase("xlsm") || suffix.equalsIgnoreCase("xlt") || suffix.equalsIgnoreCase("xltm") || suffix.equalsIgnoreCase("et") || suffix.equalsIgnoreCase("ett") || suffix.equalsIgnoreCase("xlam");
         String cacheFilePrefixName = null;

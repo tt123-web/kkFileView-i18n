@@ -3,6 +3,7 @@ package cn.keking.service;
 import cn.keking.config.ConfigConstants;
 import cn.keking.model.FileAttribute;
 import cn.keking.service.cache.NotResourceCache;
+import cn.keking.utils.I18nUtils;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -397,7 +398,7 @@ public class PdfToJpgService {
             }
         } catch (Exception e) {
             logger.error("删除缓存目录失败: {}", folderPath, e);
-            throw new RuntimeException("删除目录失败: " + folderPath, e);
+            throw new RuntimeException(I18nUtils.message("convert.error.deleteDirectory", "删除目录失败: {0}", folderPath), e);
         }
     }
 
@@ -494,7 +495,7 @@ public class PdfToJpgService {
        // 添加信号量控制
         try {
         if (!concurrentTaskSemaphore.tryAcquire()) {
-            throw new RejectedExecutionException("系统繁忙，请稍后再试");
+            throw new RejectedExecutionException(I18nUtils.message("convert.error.busyRetry", "系统繁忙，请稍后再试"));
         }
         semaphoreAcquired = true;
         // 检查缓存 - 区分加密和非加密文件
@@ -531,7 +532,7 @@ public class PdfToJpgService {
         File path = new File(folder);
         if (!path.exists() && !path.mkdirs()) {
             logger.error("创建转换文件目录失败: {}", folder);
-            throw new IOException("无法创建输出目录");
+            throw new IOException(I18nUtils.message("convert.error.createOutputDir.simple", "无法创建输出目录"));
         }
 
         // 加载PDF文档获取页数
@@ -540,7 +541,7 @@ public class PdfToJpgService {
             pageCount = tempDoc.getNumberOfPages();
         } catch (IOException e) {
             handlePdfLoadException(e, pdfFilePath);
-            throw new Exception("PDF文件加载失败", e);
+            throw new Exception(I18nUtils.message("convert.error.pdfLoad", "PDF文件加载失败"), e);
         }
 
         // 根据页数选择最佳转换策略

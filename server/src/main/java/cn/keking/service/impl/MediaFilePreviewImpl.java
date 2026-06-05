@@ -9,6 +9,7 @@ import cn.keking.service.FilePreview;
 import cn.keking.service.Mediatomp4Service;
 import cn.keking.utils.DownloadUtils;
 import cn.keking.utils.FileConvertStatusManager;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -101,11 +102,12 @@ public class MediaFilePreviewImpl implements FilePreview {
                     // 返回等待页面
                     model.addAttribute("fileName", fileName);
 					model.addAttribute("time", refreshSchedule);
-                    model.addAttribute("message", "视频文件正在转换中，请稍候...");
+                    model.addAttribute("message", I18nUtils.message("conversion.waiting.media", "视频文件正在转换中，请稍候..."));
                     return WAITING_FILE_PREVIEW_PAGE;
                 } catch (Exception e) {
                     logger.error("Failed to start video conversion: {}", filePath, e);
-                    return otherFilePreview.notSupportedFile(model, fileAttribute, "视频转换异常，请联系管理员");
+                    return otherFilePreview.notSupportedFile(model, fileAttribute,
+                            I18nUtils.message("error.convert.media.start", "视频转换异常，请联系管理员"));
                 }
             } else {
                 // 不需要转换的文件，直接返回
@@ -119,7 +121,8 @@ public class MediaFilePreviewImpl implements FilePreview {
             return MEDIA_FILE_PREVIEW_PAGE;
         }
 
-        return otherFilePreview.notSupportedFile(model, fileAttribute, "系统还不支持该格式文件的在线预览");
+        return otherFilePreview.notSupportedFile(model, fileAttribute,
+                I18nUtils.message("error.unsupported.format", "系统还不支持该格式文件的在线预览"));
     }
 
     /**

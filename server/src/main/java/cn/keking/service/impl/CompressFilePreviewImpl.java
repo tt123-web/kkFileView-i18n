@@ -7,6 +7,7 @@ import cn.keking.service.FilePreview;
 import cn.keking.utils.DownloadUtils;
 import cn.keking.service.FileHandlerService;
 import cn.keking.service.CompressFileReader;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.EncryptedDocumentException;
@@ -71,7 +72,8 @@ public class CompressFilePreviewImpl implements FilePreview {
                     fileHandlerService.addConvertedFile(fileName, fileTree);
                 }
             } else {
-                return otherFilePreview.notSupportedFile(model, fileAttribute, "该压缩包文件无法处理!");
+                return otherFilePreview.notSupportedFile(model, fileAttribute,
+                        I18nUtils.message("error.compress.process", "该压缩包文件无法处理!"));
             }
         } else {
             fileTree = fileHandlerService.getConvertedFile(fileName);

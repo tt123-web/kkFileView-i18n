@@ -1,7 +1,7 @@
 <!DOCTYPE HTML>
-<html>
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
-    <title><#if file.name??>${file.name}<#else>文件预览</#if></title>
+    <title><#if file.name??>${file.name}<#else>${i18n.msg("preview.title.generic")}</#if></title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <#include "*/commonHeader.ftl">
@@ -105,18 +105,28 @@
 <body>
 <div id="container">
     <div id="svg-container"></div>
-    <div class="zoom-display">缩放: 100%</div>
-    <div class="loading">正在加载SVG...</div>
+    <div class="zoom-display">${i18n.msg("svg.zoom")}: 100%</div>
+    <div class="loading">${i18n.msg("svg.loading")}</div>
     <div class="controls">
-        <button class="control-btn" onclick="zoomIn()" title="放大">+</button>
-        <button class="control-btn" onclick="zoomOut()" title="缩小">-</button>
-        <button class="control-btn" onclick="rotateLeft()" title="向左旋转">↶</button>
-        <button class="control-btn" onclick="rotateRight()" title="向右旋转">↷</button>
-        <button class="control-btn reset" onclick="resetView()" title="重置视图">⟳</button>
+        <button class="control-btn" onclick="zoomIn()" title="${i18n.msg("svg.zoomIn")}">+</button>
+        <button class="control-btn" onclick="zoomOut()" title="${i18n.msg("svg.zoomOut")}">-</button>
+        <button class="control-btn" onclick="rotateLeft()" title="${i18n.msg("svg.rotateLeft")}">↶</button>
+        <button class="control-btn" onclick="rotateRight()" title="${i18n.msg("svg.rotateRight")}">↷</button>
+        <button class="control-btn reset" onclick="resetView()" title="${i18n.msg("svg.reset")}">⟳</button>
     </div>
 </div>
 
 <script type="text/javascript">
+    var svgMessages = {
+        zoom: '${i18n.msg("svg.zoom")?js_string}',
+        rotation: '${i18n.msg("svg.rotation")?js_string}',
+        missingUrl: '${i18n.msg("svg.missingUrl")?js_string}',
+        badResponse: '${i18n.msg("svg.badResponse")?js_string}',
+        parseFailed: '${i18n.msg("svg.parseFailed")?js_string}',
+        loadFailedLog: '${i18n.msg("svg.loadFailedLog")?js_string}',
+        loadFailed: '${i18n.msg("svg.loadFailed")?js_string}'
+    };
+
     // 初始化变量
     let svgElement = null;
     let svgContainer = document.getElementById('svg-container');
@@ -139,14 +149,14 @@
     // 加载并显示SVG
     function loadSVG() {
         if (!url) {
-            showError('URL参数缺失');
+            showError(svgMessages.missingUrl);
             return;
         }
         
         fetch(url)
             .then(response => {
                 if (!response.ok) {
-                    throw new Error('网络响应不正常');
+                    throw new Error(svgMessages.badResponse);
                 }
                 return response.text();
             })
@@ -179,12 +189,12 @@
                     // 初始更新显示
                     updateDisplay();
                 } else {
-                    showError('SVG解析失败');
+                    showError(svgMessages.parseFailed);
                 }
             })
             .catch(error => {
-                console.error('加载SVG失败:', error);
-                showError('加载SVG文件失败: ' + error.message);
+                console.error(svgMessages.loadFailedLog, error);
+                showError(svgMessages.loadFailed + ' ' + error.message);
             });
     }
 
@@ -448,11 +458,11 @@
     function updateDisplay() {
         var zoomDisplay = document.querySelector('.zoom-display');
         if (zoomDisplay) {
-            var displayText = '缩放: ' + Math.round(zoomLevel * 100) + '%';
+            var displayText = svgMessages.zoom + ': ' + Math.round(zoomLevel * 100) + '%';
             if (rotationAngle !== 0) {
                 // 将角度规范到0-360度
                 var normalizedAngle = ((rotationAngle % 360) + 360) % 360;
-                displayText += ' | 旋转: ' + normalizedAngle + '°';
+                displayText += ' | ' + svgMessages.rotation + ': ' + normalizedAngle + '°';
             }
             zoomDisplay.textContent = displayText;
         }

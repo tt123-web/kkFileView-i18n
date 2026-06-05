@@ -54,7 +54,7 @@ public class FtpUtils {
                 boolean downloadResult = ftpClient.retrieveFile(encodedFilePath, outputStream);
                 LOGGER.debug("FTP下载结果: {}", downloadResult);
                 if (!downloadResult) {
-                    throw new IOException("FTP文件下载失败，返回码: " + ftpClient.getReplyCode());
+                    throw new IOException(I18nUtils.message("error.ftp.downloadFailed", "FTP文件下载失败，返回码: {0}", ftpClient.getReplyCode()));
                 }
             }
         } finally {
@@ -92,7 +92,7 @@ public class FtpUtils {
 
             if (inputStream == null) {
                 closeFtpClient(ftpClient);
-                throw new IOException("无法获取FTP文件流，可能文件不存在或无权限");
+                throw new IOException(I18nUtils.message("error.ftp.streamUnavailable", "无法获取FTP文件流，可能文件不存在或无权限"));
             }
 
             // 包装输入流，在流关闭时自动断开FTP连接
@@ -152,7 +152,7 @@ public class FtpUtils {
             info.host = uri.getHost();
             info.remoteFilePath = uri.getPath();
         } catch (URISyntaxException e) {
-            throw new IOException("无效的FTP URL: " + ftpUrl, e);
+            throw new IOException(I18nUtils.message("error.ftp.invalidUrl", "无效的FTP URL: {0}", ftpUrl), e);
         }
         return info;
     }
@@ -218,7 +218,7 @@ public class FtpUtils {
         ftpClient.connect(host, port);
 
         if (!ftpClient.login(username, password)) {
-            throw new IOException("FTP登录失败，用户名或密码错误");
+            throw new IOException(I18nUtils.message("error.ftp.loginFailed", "FTP登录失败，用户名或密码错误"));
         }
 
         ftpClient.setFileType(FTPClient.BINARY_FILE_TYPE);

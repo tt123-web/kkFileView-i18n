@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
-<title>${file.name}文件预览</title>
+<title>${i18n.msg("preview.title.name.generic")?replace("{0}", file.name)}</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
     <#include "*/commonHeader.ftl">

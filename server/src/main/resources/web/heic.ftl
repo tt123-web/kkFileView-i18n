@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
-<title>${file.name}文件预览</title>
+<title>${i18n.msg("preview.title.name.generic")?replace("{0}", file.name)}</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
     <#include "*/commonHeader.ftl">
@@ -30,11 +30,16 @@
         box-sizing: border-box;
     }
     
+    html,
+    body {
+        min-height: 100%;
+    }
+
     body {
         background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
         min-height: 100vh;
-        padding: 20px;
+        padding: clamp(8px, 2vw, 20px);
         display: flex;
         justify-content: center;
         align-items: flex-start;
@@ -73,14 +78,14 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 70vh;
-        margin: 20px 0;
+        min-height: calc(100vh - 150px);
+        margin: 0;
     }
     
     .single-image-wrapper {
         position: relative;
         max-width: 90%;
-        max-height: 80vh;
+        max-height: calc(100vh - 150px);
         background: var(--card-bg);
         border-radius: var(--radius-md);
         overflow: hidden;
@@ -98,7 +103,7 @@
         width: 100%;
         height: auto;
         display: block;
-        max-height: 80vh;
+        max-height: calc(100vh - 150px);
         object-fit: contain;
     }
     
@@ -443,11 +448,15 @@
     </style>
 </head>
 <body>
+<#assign totalImageCount = 1>
+<#if imgUrls?is_sequence>
+    <#assign totalImageCount = imgUrls?size>
+</#if>
 <div class="container">
     <div class="gallery-header">
-        <h1 class="gallery-title">📸 图片预览</h1>
+        <h1 class="gallery-title">${i18n.msg("preview.title.image")}</h1>
         <div class="file-meta">${file.name} · 
-            <#if imgUrls?is_sequence>${imgUrls?size}<#else>1</#if>张图片
+            ${i18n.msg("heic.imageCount")?replace("{0}", totalImageCount?string)}
         </div>
     </div>
     
@@ -496,10 +505,10 @@
                 <img class="my-photo" 
                      src="${finalUrl}" 
                      data-original="${finalUrl}"
-                     alt="图片 ${img?index + 1}"
+                     alt="${i18n.msg("heic.imageAlt")?replace("{0}", (img?index + 1)?string)}"
                      loading="lazy">
                 <div class="photo-overlay">
-                    <div class="photo-index">图片 ${img?index + 1}</div>
+                    <div class="photo-index">${i18n.msg("heic.imageAlt")?replace("{0}", (img?index + 1)?string)}</div>
                 </div>
             </div>
         </#list>
@@ -508,7 +517,7 @@
 </div>
 
 <!-- 缩放提示 -->
-<div class="zoom-hint" id="zoomHint">点击图片可全屏查看</div>
+<div class="zoom-hint" id="zoomHint">${i18n.msg("heic.zoomHint")}</div>
 
 <!-- 全屏查看模态框 -->
 <div class="fullscreen-modal" id="fullscreenModal">
@@ -522,6 +531,12 @@
 </div>
 
 <script type="text/javascript">
+    var heicMessages = {
+        fullscreenPreview: '${i18n.msg("heic.fullscreenPreview")?js_string}',
+        imageLoadFailed: '${i18n.msg("heic.imageLoadFailed")?js_string}',
+        heicConvertFailed: '${i18n.msg("heic.convertFailed")?js_string}'
+    };
+
     // 计算图片总数
     function getTotalImages() {
         <#if imgUrls?is_sequence>
@@ -676,7 +691,7 @@
             img.addEventListener('error', async function() {
                 if (!this) return;
                 
-                this.title = this.alt || '图片加载失败';
+                this.title = this.alt || heicMessages.imageLoadFailed;
                 try {
                     if (typeof document.ConvertHeicToPng === 'function') {
                         this.src = await document.ConvertHeicToPng(this.src, stat => {
@@ -686,7 +701,7 @@
                         });
                     }
                 } catch (error) {
-                    console.error('HEIC转换失败:', error);
+                    console.error(heicMessages.heicConvertFailed, error);
                 }
             });
         });
@@ -710,7 +725,7 @@
         
         if (fullscreenImage) {
             fullscreenImage.src = imgElement.src;
-            fullscreenImage.alt = imgElement.alt || '全屏预览';
+            fullscreenImage.alt = imgElement.alt || heicMessages.fullscreenPreview;
         }
         
         if (imageCounter) {
@@ -747,7 +762,7 @@
         
         if (targetImage && fullscreenImage) {
             fullscreenImage.src = targetImage.src;
-            fullscreenImage.alt = targetImage.alt || '全屏预览';
+            fullscreenImage.alt = targetImage.alt || heicMessages.fullscreenPreview;
         }
         
         if (imageCounter) {

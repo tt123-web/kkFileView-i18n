@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
-    <title>文件预览</title>
+    <title>${i18n.msg("preview.title.generic")}</title>
     <#include "*/commonHeader.ftl">
     <#include "*/needFilePasswordHeader.ftl">
 </head>

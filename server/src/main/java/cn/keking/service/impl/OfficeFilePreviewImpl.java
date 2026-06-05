@@ -9,6 +9,7 @@ import cn.keking.service.OfficeToPdfService;
 import cn.keking.service.PdfToJpgService;
 import cn.keking.utils.DownloadUtils;
 import cn.keking.utils.FileConvertStatusManager;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import cn.keking.utils.OfficeUtils;
 import cn.keking.utils.WebUtils;
@@ -21,6 +22,7 @@ import org.springframework.ui.Model;
 import org.springframework.util.ObjectUtils;
 import org.springframework.util.StringUtils;
 
+import java.util.Locale;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -119,11 +121,12 @@ public class OfficeFilePreviewImpl implements FilePreview {
                     // 返回等待页面
                     model.addAttribute("fileName", fileName);
                     model.addAttribute("time", refreshSchedule);
-                    model.addAttribute("message", "文件正在转换中，请稍候...");
+                    model.addAttribute("message", I18nUtils.message("conversion.waiting.file", "文件正在转换中，请稍候..."));
                     return WAITING_FILE_PREVIEW_PAGE;
                 } catch (Exception e) {
                     logger.error("Failed to start Office conversion: {}", filePath, e);
-                    return otherFilePreview.notSupportedFile(model, fileAttribute, "文件转换异常，请联系管理员");
+                    return otherFilePreview.notSupportedFile(model, fileAttribute,
+                            I18nUtils.message("error.convert.file.start", "文件转换异常，请联系管理员"));
                 }
             } else {
                 // 如果已有缓存，直接渲染预览
@@ -142,21 +145,23 @@ public class OfficeFilePreviewImpl implements FilePreview {
     private void startAsyncOfficeConversion(String filePath, String outFilePath, String cacheName,
                                             FileAttribute fileAttribute,
                                             String officePreviewType) {
+        Locale locale = I18nUtils.currentLocale();
+        FileConvertStatusManager.startConvert(cacheName, locale);
         // 启动异步转换
         CompletableFuture<List<String>> conversionFuture = CompletableFuture.supplyAsync(() -> {
             try {
                 // 更新状态
-                FileConvertStatusManager.startConvert(cacheName);
-                FileConvertStatusManager.updateProgress(cacheName, "正在启动Office转换", 20);
+                FileConvertStatusManager.startConvert(cacheName, locale);
+                FileConvertStatusManager.updateProgress(cacheName, I18nUtils.message(locale, "convert.progress.office.starting", "正在启动Office转换"), 20, locale);
 
                 // 转换Office到PDF
-                FileConvertStatusManager.updateProgress(cacheName, "正在转换Office到jpg", 60);
+                FileConvertStatusManager.updateProgress(cacheName, I18nUtils.message(locale, "convert.progress.office.toJpg", "正在转换Office到jpg"), 60, locale);
                 officeToPdfService.openOfficeToPDF(filePath, outFilePath, fileAttribute);
 
 
                 if (fileAttribute.isHtmlView()) {
                     // 对转换后的文件进行操作(改变编码方式)
-                    FileConvertStatusManager.updateProgress(cacheName, "处理HTML编码", 95);
+                    FileConvertStatusManager.updateProgress(cacheName, I18nUtils.message(locale, "convert.progress.html.encoding", "处理HTML编码"), 95, locale);
                     fileHandlerService.doActionConvertedFile(outFilePath);
                 }
 
@@ -164,7 +169,7 @@ public class OfficeFilePreviewImpl implements FilePreview {
                 List<String> imageUrls = null;
                 if (OFFICE_PREVIEW_TYPE_IMAGE.equals(officePreviewType) ||
                         OFFICE_PREVIEW_TYPE_ALL_IMAGES.equals(officePreviewType)) {
-                    FileConvertStatusManager.updateProgress(cacheName, "正在转换PDF为图片", 90);
+                    FileConvertStatusManager.updateProgress(cacheName, I18nUtils.message(locale, "convert.progress.pdf.toImage", "正在转换PDF为图片"), 90, locale);
                     imageUrls = pdftojpgservice.pdf2jpg(outFilePath, outFilePath, fileAttribute);
                 }
 
@@ -177,7 +182,7 @@ public class OfficeFilePreviewImpl implements FilePreview {
                     fileHandlerService.addConvertedFile(cacheName, fileHandlerService.getRelativePath(outFilePath));
                 }
 
-                FileConvertStatusManager.updateProgress(cacheName, "转换完成", 100);
+                FileConvertStatusManager.updateProgress(cacheName, I18nUtils.message(locale, "convert.progress.completed", "转换完成"), 100, locale);
                 FileConvertStatusManager.convertSuccess(cacheName);
 
                 return imageUrls;
@@ -185,10 +190,10 @@ public class OfficeFilePreviewImpl implements FilePreview {
                 boolean isPwdProtectedOffice = OfficeUtils.isPwdProtected(filePath);
                 String filePassword = fileAttribute.getFilePassword();
                 if (isPwdProtectedOffice && !OfficeUtils.isCompatible(filePath, filePassword)) {
-                    FileConvertStatusManager.markError(cacheName, "文件密码错误，请重新输入");
+                    FileConvertStatusManager.markError(cacheName, I18nUtils.message(locale, "convert.error.password", "文件密码错误，请重新输入"), locale);
                 } else {
                     logger.error("Office转换执行失败: {}", cacheName, e);
-                    FileConvertStatusManager.markError(cacheName, "Office转换失败: " + e.getMessage());
+                    FileConvertStatusManager.markError(cacheName, I18nUtils.message(locale, "convert.error.office", "Office转换失败: {0}", e.getMessage()), locale);
                 }
                 return null;
             } catch (Exception e) {
@@ -197,7 +202,7 @@ public class OfficeFilePreviewImpl implements FilePreview {
                 // 检查是否已经标记为超时
                 FileConvertStatusManager.ConvertStatus status = FileConvertStatusManager.getConvertStatus(cacheName);
                 if (status == null || status.getStatus() != FileConvertStatusManager.Status.TIMEOUT) {
-                    FileConvertStatusManager.markError(cacheName, "转换失败: " + e.getMessage());
+                    FileConvertStatusManager.markError(cacheName, I18nUtils.message(locale, "convert.error.failed", "转换失败: {0}", e.getMessage()), locale);
                 }
                 return null;
             }
@@ -235,7 +240,8 @@ public class OfficeFilePreviewImpl implements FilePreview {
             }
 
             if (imageUrls == null || imageUrls.isEmpty()) {
-                return otherFilePreview.notSupportedFile(model, fileAttribute, "Office转换缓存异常，请联系管理员");
+                return otherFilePreview.notSupportedFile(model, fileAttribute,
+                        I18nUtils.message("error.convert.office.cache", "Office转换缓存异常，请联系管理员"));
             }
 
             model.addAttribute("imgUrls", imageUrls);
@@ -249,7 +255,8 @@ public class OfficeFilePreviewImpl implements FilePreview {
             }
         } catch (Exception e) {
             logger.error("渲染Office预览页面失败: {}", cacheName, e);
-            return otherFilePreview.notSupportedFile(model, fileAttribute, "渲染预览页面异常，请联系管理员");
+            return otherFilePreview.notSupportedFile(model, fileAttribute,
+                    I18nUtils.message("error.render.preview", "渲染预览页面异常，请联系管理员"));
         }
     }
 
@@ -285,7 +292,8 @@ public class OfficeFilePreviewImpl implements FilePreview {
                             model.addAttribute("filePasswordError", true);
                             return EXEL_FILE_PREVIEW_PAGE;
                         }
-                        return otherFilePreview.notSupportedFile(model, fileAttribute, "抱歉，该文件版本不兼容，文件版本错误。");
+                        return otherFilePreview.notSupportedFile(model, fileAttribute,
+                                I18nUtils.message("error.office.version", "抱歉，该文件版本不兼容，文件版本错误。"));
                     }
                     if (isHtmlView) {
                         // 对转换后的文件进行操作(改变编码方式)
@@ -331,7 +339,8 @@ public class OfficeFilePreviewImpl implements FilePreview {
                     return null; // 返回null表示继续执行
                 } else {
                     // 没有强制更新，不允许重新转换
-                    return otherFilePreview.notSupportedFile(model, fileAttribute, "文件转换已超时，无法继续转换");
+                    return otherFilePreview.notSupportedFile(model, fileAttribute,
+                            I18nUtils.message("error.convert.timeout.unavailable", "文件转换已超时，无法继续转换"));
                 }
             } else if (status.getStatus() == FileConvertStatusManager.Status.FAILED) {
                 // 失败状态，检查是否有强制更新命令
@@ -342,7 +351,8 @@ public class OfficeFilePreviewImpl implements FilePreview {
                     return null; // 返回null表示继续执行
                 } else {
                     // 没有强制更新，不允许重新转换
-                    return otherFilePreview.notSupportedFile(model, fileAttribute, "文件转换失败，无法继续转换");
+                    return otherFilePreview.notSupportedFile(model, fileAttribute,
+                            I18nUtils.message("error.convert.failed.unavailable", "文件转换失败，无法继续转换"));
                 }
             }
         }

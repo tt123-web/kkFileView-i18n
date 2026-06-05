@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
-    <title>CADViewer - 中文界面</title>
+    <title>${i18n.msg("preview.title.cadviewer")}</title>
     <meta charset="utf-8">
        <#include "*/commonHeader.ftl">
     <!-- 核心样式 - 精简版本 -->
@@ -54,9 +54,11 @@
                     cvjs_setAllServerPaths_and_Handlers(ServerUrl, ServerUrl, "", "PHP", "JavaScript", "floorPlan");
                 }
                 
-                // 设置语言为简体中文 - 使用正确的方法名
+                var cadviewerLanguage = '${((currentLang!"zh") == "en")?string("English","Chinese-Simplified")}';
+
+                // 设置语言 - 使用正确的方法名
                 if (typeof cvjs_loadCADViewerLanguage === 'function') {
-                    cvjs_loadCADViewerLanguage("Chinese-Simplified");
+                    cvjs_loadCADViewerLanguage(cadviewerLanguage);
                 }
                 
                 // 设置皮肤 - 暂时不设置，避免错误

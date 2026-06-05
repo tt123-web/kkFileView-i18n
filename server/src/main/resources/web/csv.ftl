@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
 <meta charset="UTF-8" />
-<title>${file.name}预览</title>
+<title>${i18n.msg("preview.title.name.generic")?replace("{0}", file.name)}</title>
 <#include "*/commonHeader.ftl">
 <link rel="stylesheet" href="xspreadsheet/xspreadsheet.css"/>
 <script src="xspreadsheet/xspreadsheet.js"></script>
@@ -22,7 +22,7 @@
 <body>
 <div id="htmlout"></div>
 <script>
-x_spreadsheet.locale('zh-cn');
+x_spreadsheet.locale('${((currentLang!"zh") == "en")?string("en","zh-cn")}');
 var HTMLOUT = document.getElementById('htmlout');
 var xspr = x_spreadsheet(HTMLOUT);
 HTMLOUT.style.height = (window.innerHeight - 400) + "px";

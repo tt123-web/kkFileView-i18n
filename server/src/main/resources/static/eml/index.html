@@ -15,6 +15,54 @@
 
   </head>
   <body>
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const lang = (params.get("lang") || "").toLowerCase();
+        if (lang !== "en" && !lang.startsWith("en-")) {
+          return;
+        }
+
+        document.documentElement.lang = "en";
+        document.title = "EML Preview";
+
+        function setText(element, text) {
+          if (element && element.textContent !== text) {
+            element.textContent = text;
+          }
+        }
+
+        function applyLabels() {
+          const headers = document.querySelector("#headingHeaders h4 a");
+          setText(headers, "Headers");
+          const attachments = document.querySelector("#headingAttachments h4 a");
+          setText(attachments, "Attachments");
+          document.querySelectorAll("b font").forEach(function (node) {
+            if (node.textContent.trim() === "正文:") {
+              setText(node, "Body:");
+            }
+          });
+          document.querySelectorAll("*").forEach(function (node) {
+            if (node.childNodes.length === 1 && node.firstChild.nodeType === Node.TEXT_NODE) {
+              const text = node.textContent.trim();
+              if (text === "标题") {
+                setText(node, "Headers");
+              } else if (text === "附件") {
+                setText(node, "Attachments");
+              } else if (text === "正文:") {
+                setText(node, "Body:");
+              }
+            }
+          });
+        }
+
+        document.addEventListener("DOMContentLoaded", applyLabels);
+        new MutationObserver(applyLabels).observe(document.documentElement, {
+          childList: true,
+          subtree: true
+        });
+      })();
+    </script>
     <div id="headerwrap" class="dropzone">
         <div class="container">
             <div class="row" id="download-eml">

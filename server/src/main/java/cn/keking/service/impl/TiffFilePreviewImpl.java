@@ -8,6 +8,7 @@ import cn.keking.service.FilePreview;
 import cn.keking.service.TifToPdfService;
 import cn.keking.utils.DownloadUtils;
 import cn.keking.utils.FileConvertStatusManager;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import cn.keking.utils.WebUtils;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 
+import java.util.Locale;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -74,11 +76,12 @@ public class TiffFilePreviewImpl implements FilePreview {
                     // 返回等待页面
                     model.addAttribute("fileName", fileName);
 					model.addAttribute("time", refreshSchedule);
-                    model.addAttribute("message", "文件正在转换中，请稍候...");
+                    model.addAttribute("message", I18nUtils.message("conversion.waiting.file", "文件正在转换中，请稍候..."));
                     return WAITING_FILE_PREVIEW_PAGE;
                 } catch (Exception e) {
                     logger.error("Failed to start TIF conversion: {}", filePath, e);
-                    return otherFilePreview.notSupportedFile(model, fileAttribute, "TIF转换异常，请联系系统管理员!");
+                    return otherFilePreview.notSupportedFile(model, fileAttribute,
+                            I18nUtils.message("error.convert.tif.start", "TIF转换异常，请联系系统管理员!"));
                 }
             } else {
                 // 如果已有缓存，直接渲染预览
@@ -88,7 +91,8 @@ public class TiffFilePreviewImpl implements FilePreview {
                 } else if ("jpg".equalsIgnoreCase(tifPreviewType)) {
                     List<String> imgCache = fileHandlerService.getImgCache(cacheName);
                     if (imgCache == null || imgCache.isEmpty()) {
-                        return otherFilePreview.notSupportedFile(model, fileAttribute, "TIF转换缓存异常，请联系系统管理员!");
+                        return otherFilePreview.notSupportedFile(model, fileAttribute,
+                                I18nUtils.message("error.convert.tif.cache", "TIF转换缓存异常，请联系系统管理员!"));
                     }
                     model.addAttribute("imgUrls", imgCache);
                     model.addAttribute("currentUrl", imgCache.getFirst());
@@ -107,12 +111,15 @@ public class TiffFilePreviewImpl implements FilePreview {
     private void startAsyncTiffConversion(String filePath, String outFilePath, String cacheName,
                                           String fileName, FileAttribute fileAttribute,
                                           String tifPreviewType, boolean forceUpdatedCache) {
+        Locale locale = I18nUtils.currentLocale();
+        FileConvertStatusManager.startConvert(cacheName, locale);
         // 启动异步转换
         CompletableFuture<Void> conversionFuture = CompletableFuture.supplyAsync(() -> {
             try {
                 // 更新状态
-                FileConvertStatusManager.startConvert(cacheName);
-                FileConvertStatusManager.updateProgress(cacheName, "正在启动TIF转换", 10);
+                FileConvertStatusManager.startConvert(cacheName, locale);
+                FileConvertStatusManager.updateProgress(cacheName,
+                        I18nUtils.message(locale, "convert.progress.tif.starting", "正在启动TIF转换"), 10, locale);
 
                 if ("pdf".equalsIgnoreCase(tifPreviewType)) {
                     tiftoservice.convertTif2Pdf(filePath, outFilePath,fileName,cacheName, forceUpdatedCache);
@@ -144,7 +151,8 @@ public class TiffFilePreviewImpl implements FilePreview {
                     // 检查是否已经标记为超时
                     FileConvertStatusManager.ConvertStatus status = FileConvertStatusManager.getConvertStatus(cacheName);
                     if (status == null || status.getStatus() != FileConvertStatusManager.Status.TIMEOUT) {
-                        FileConvertStatusManager.markError(cacheName, "转换失败: " + e.getMessage());
+                        FileConvertStatusManager.markError(cacheName,
+                                I18nUtils.message(locale, "convert.error.failed", "转换失败: {0}", e.getMessage()), locale);
                     }
                     throw new RuntimeException(e);
                 }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
-    <title>${file.name}文本预览</title>
+    <title>${i18n.msg("preview.title.name.markdown")?replace("{0}", file.name)}</title>
     <#include "*/commonHeader.ftl">
     <script src="js/jquery-3.6.1.min.js" type="text/javascript"></script>
     <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css"/>
@@ -19,10 +19,10 @@
 <div class="main-container">
     <!-- 目录区域 - 左侧 -->
     <div id="directory">
-        <div>文档目录</div>
+        <div>${i18n.msg("markdown.toc.title")}</div>
         <div id="content">
             <ul></ul>
-            <div class="empty-toc" style="display:none;">暂无目录</div>
+            <div class="empty-toc" style="display:none;">${i18n.msg("markdown.toc.empty")}</div>
         </div>
     </div>
 
@@ -39,8 +39,8 @@
             
             <!-- 视图切换按钮 -->
             <div class="view-toggle">
-                <button id="preview_btn" class="view-btn active">预览模式</button>
-                <button id="source_btn" class="view-btn">源代码</button>
+                <button id="preview_btn" class="view-btn active">${i18n.msg("markdown.previewMode")}</button>
+                <button id="source_btn" class="view-btn">${i18n.msg("markdown.sourceCode")}</button>
             </div>
             
             <div class="panel-body">
@@ -53,6 +53,10 @@
 <textarea id="textarea" style="display:none;"></textarea>
 
 <script>
+    var markdownMessages = {
+        loadFailed: '${i18n.msg("markdown.loadFailed")?js_string}'
+    };
+
     // 初始化编辑器
     var editor = CodeMirror.fromTextArea(document.getElementById('textarea'), { 
         mode: "text/html",
@@ -140,8 +144,8 @@ window.textMarkdownData = marked.parse(highlightedText);
             initTOC();
             
         } catch (e) {
-            console.error("加载内容失败:", e);
-            $("#markdown").html("<div class='alert alert-danger' style='padding:15px;border-radius:8px;width:100%;'>加载内容失败: " + e.message + "</div>");
+            console.error(markdownMessages.loadFailed, e);
+            $("#markdown").html("<div class='alert alert-danger' style='padding:15px;border-radius:8px;width:100%;'>" + markdownMessages.loadFailed + " " + e.message + "</div>");
         }
     }
 	

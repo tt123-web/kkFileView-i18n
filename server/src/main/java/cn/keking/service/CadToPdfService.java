@@ -3,6 +3,7 @@ package cn.keking.service;
 import cn.keking.config.ConfigConstants;
 import cn.keking.model.FileAttribute;
 import cn.keking.utils.FileConvertStatusManager;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.RemoveSvgAdSimple;
 import com.aspose.cad.*;
 import com.aspose.cad.fileformats.cad.CadDrawTypeMode;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
@@ -55,7 +57,7 @@ public class CadToPdfService {
     public CompletableFuture<Boolean> cadToPdfAsync(String inputFilePath, String outputFilePath, String cacheName,
                                                     String cadPreviewType, FileAttribute fileAttribute) {
         return submitConversionTask(cacheName, outputFilePath,
-                () -> performCadConversion(inputFilePath, outputFilePath, cacheName, cadPreviewType, fileAttribute),
+                locale -> performCadConversion(inputFilePath, outputFilePath, cacheName, cadPreviewType, fileAttribute, locale),
                 true);
     }
 
@@ -65,7 +67,7 @@ public class CadToPdfService {
     public CompletableFuture<Boolean> cadViewerConvert(String sDwgFile, String outFilePath, String cachefilepath,
                                                        String cadPreviewType, String cacheName) {
         return submitConversionTask(cacheName, outFilePath + "/" + cacheName,
-                () -> executeCadViewerConversion(sDwgFile, outFilePath, cachefilepath, cadPreviewType, cacheName),
+                locale -> executeCadViewerConversion(sDwgFile, outFilePath, cachefilepath, cadPreviewType, cacheName, locale),
                 false);
     }
 
@@ -73,16 +75,17 @@ public class CadToPdfService {
      * 通用的转换任务提交方法
      */
     private CompletableFuture<Boolean> submitConversionTask(String cacheName, String outputFilePath,
-                                                            Supplier<Boolean> conversionSupplier,
+                                                            ConversionSupplier conversionSupplier,
                                                             boolean deleteOnTimeout) {
-        FileConvertStatusManager.startConvert(cacheName);
+        Locale locale = I18nUtils.currentLocale();
+        FileConvertStatusManager.startConvert(cacheName, locale);
         CompletableFuture<Boolean> taskFuture = new CompletableFuture<>();
         taskCompletionStatus.put(cacheName, new AtomicBoolean(false));
 
         Future<?> future = virtualThreadExecutor.submit(() -> {
             try {
-                FileConvertStatusManager.updateProgress(cacheName, "正在启动转换任务", 5);
-                boolean result = conversionSupplier.get();
+                FileConvertStatusManager.updateProgress(cacheName, msg(locale, "convert.progress.startingTask", "正在启动转换任务"), 5, locale);
+                boolean result = conversionSupplier.get(locale);
                 if (result) {
                     taskFuture.complete(true);
                     taskCompletionStatus.get(cacheName).set(true);
@@ -91,7 +94,7 @@ public class CadToPdfService {
                 }
             } catch (Exception e) {
                 logger.error("CAD转换任务执行失败: {}", cacheName, e);
-                FileConvertStatusManager.markError(cacheName, "转换过程异常: " + e.getMessage());
+                FileConvertStatusManager.markError(cacheName, msg(locale, "convert.error.process", "转换过程异常: {0}", e.getMessage()), locale);
                 taskFuture.completeExceptionally(e);
             } finally {
                 runningTasks.remove(cacheName);
@@ -100,7 +103,7 @@ public class CadToPdfService {
         });
 
         runningTasks.put(cacheName, future);
-        scheduleTimeoutCheck(cacheName, taskFuture, future, outputFilePath, deleteOnTimeout);
+        scheduleTimeoutCheck(cacheName, taskFuture, future, outputFilePath, deleteOnTimeout, locale);
 
         return taskFuture;
     }
@@ -109,14 +112,15 @@ public class CadToPdfService {
      * 调度超时检查
      */
     private void scheduleTimeoutCheck(String fileName, CompletableFuture<Boolean> taskFuture,
-                                      Future<?> future, String outputFilePath, boolean deleteOnTimeout) {
+                                      Future<?> future, String outputFilePath, boolean deleteOnTimeout,
+                                      Locale locale) {
         virtualThreadExecutor.submit(() -> {
             try {
                 taskFuture.get(conversionTimeout, TimeUnit.SECONDS);
             } catch (TimeoutException e) {
                 handleConversionTimeout(fileName, taskFuture, future, outputFilePath, deleteOnTimeout);
             } catch (Exception e) {
-                handleConversionException(fileName, taskFuture, e);
+                handleConversionException(fileName, taskFuture, e, locale);
             }
         });
     }
@@ -138,9 +142,9 @@ public class CadToPdfService {
     /**
      * 处理转换异常
      */
-    private void handleConversionException(String fileName, CompletableFuture<Boolean> taskFuture, Exception e) {
+    private void handleConversionException(String fileName, CompletableFuture<Boolean> taskFuture, Exception e, Locale locale) {
         logger.error("CAD转换异常: {}", fileName, e);
-        FileConvertStatusManager.markError(fileName, "转换任务异常: " + e.getMessage());
+        FileConvertStatusManager.markError(fileName, msg(locale, "convert.error.task", "转换任务异常: {0}", e.getMessage()), locale);
         taskFuture.complete(false);
     }
 
@@ -148,99 +152,99 @@ public class CadToPdfService {
      * 执行实际的CAD转换逻辑
      */
     private boolean performCadConversion(String inputFilePath, String outputFilePath, String cacheName,
-                                         String cadPreviewType, FileAttribute fileAttribute) {
+                                         String cadPreviewType, FileAttribute fileAttribute, Locale locale) {
         return executeWithConcurrencyControl(cacheName, () -> {
             long totalStartTime = System.currentTimeMillis();
             try {
                 if (!validateInputParameters(inputFilePath, outputFilePath, cadPreviewType)) {
-                    FileConvertStatusManager.markError(cacheName, "文件参数验证失败");
+                    FileConvertStatusManager.markError(cacheName, msg(locale, "cad.error.invalidParams", "文件参数验证失败"), locale);
                     return false;
                 }
 
-                FileConvertStatusManager.updateProgress(cacheName, "正在准备输出目录", 30);
-                createOutputDirectoryIfNeeded(outputFilePath, fileAttribute.isCompressFile());
+                FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.prepareOutput", "正在准备输出目录"), 30, locale);
+                createOutputDirectoryIfNeeded(outputFilePath, fileAttribute.isCompressFile(), locale);
 
-                FileConvertStatusManager.updateProgress(cacheName, "正在加载CAD文件", 40);
+                FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.loading", "正在加载CAD文件"), 40, locale);
                 try (Image cadImage = Image.load(inputFilePath, createLoadOptions())) {
-                    FileConvertStatusManager.updateProgress(cacheName, "CAD文件加载完成，开始渲染", 50);
+                    FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.loadedRendering", "CAD文件加载完成，开始渲染"), 50, locale);
 
                     CadRasterizationOptions rasterizationOptions = createRasterizationOptions(cadImage);
-                    Object options = createConversionOptions(cadPreviewType, rasterizationOptions);
+                    Object options = createConversionOptions(cadPreviewType, rasterizationOptions, locale);
 
-                    FileConvertStatusManager.updateProgress(cacheName, "正在生成输出文件", 80);
-                    saveConvertedFile(outputFilePath, cadImage, options);
+                    FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.generating", "正在生成输出文件"), 80, locale);
+                    saveConvertedFile(outputFilePath, cadImage, options, locale);
 
-                    FileConvertStatusManager.updateProgress(cacheName, "文件转换完成", 90);
+                    FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.completed", "文件转换完成"), 90, locale);
 
                     if ("svg".equalsIgnoreCase(cadPreviewType) && ConfigConstants.getCadwatermark()) {
                        // postProcessSvgFile(outputFilePath);
                     }
 
-                    FileConvertStatusManager.updateProgress(cacheName, "转换成功", 100);
+                    FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.success", "转换成功"), 100, locale);
                     FileConvertStatusManager.convertSuccess(cacheName);
                     return true;
                 }
             } catch (Exception e) {
                 logger.error("CAD转换执行失败: {}", cacheName, e);
-                FileConvertStatusManager.markError(cacheName, "转换失败: " + e.getMessage());
+                FileConvertStatusManager.markError(cacheName, msg(locale, "convert.error.failed", "转换失败: {0}", e.getMessage()), locale);
                 deleteIncompleteFile(outputFilePath);
                 return false;
             }
-        }, "正在启动转换", "已获取转换资源，开始转换");
+        }, msg(locale, "cad.progress.starting", "正在启动转换"), msg(locale, "cad.progress.acquired", "已获取转换资源，开始转换"), locale);
     }
 
     /**
      * 执行外部CAD转换器转换
      */
     private boolean executeCadViewerConversion(String sDwgFile, String outFilePath, String cachefilepath,
-                                               String cadPreviewType, String cacheName) {
+                                               String cadPreviewType, String cacheName, Locale locale) {
         return executeWithConcurrencyControl(cacheName, () -> {
             try {
                 if (!validateInputParameters(sDwgFile, outFilePath + "/" + cacheName, cadPreviewType)) {
-                    FileConvertStatusManager.markError(cacheName, "文件参数验证失败");
+                    FileConvertStatusManager.markError(cacheName, msg(locale, "cad.error.invalidParams", "文件参数验证失败"), locale);
                     return false;
                 }
 
-                FileConvertStatusManager.updateProgress(cacheName, "正在准备输出目录", 30);
-                createOutputDirectoryForExternal(outFilePath, cacheName);
+                FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.prepareOutput", "正在准备输出目录"), 30, locale);
+                createOutputDirectoryForExternal(outFilePath, cacheName, locale);
 
-                FileConvertStatusManager.updateProgress(cacheName, "正在启动外部CAD转换器", 40);
-                String result = executeExternalCadViewer(sDwgFile, outFilePath, cachefilepath, cadPreviewType, cacheName);
+                FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.startingExternalConverter", "正在启动外部CAD转换器"), 40, locale);
+                String result = executeExternalCadViewer(sDwgFile, outFilePath, cachefilepath, cadPreviewType, cacheName, locale);
 
                 if (result != null && result.contains("Elapsed Time")) {
-                    FileConvertStatusManager.updateProgress(cacheName, "转换成功", 100);
+                    FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.success", "转换成功"), 100, locale);
                     FileConvertStatusManager.convertSuccess(cacheName);
                     return true;
                 } else {
-                    FileConvertStatusManager.markError(cacheName, "外部转换失败: " + result);
+                    FileConvertStatusManager.markError(cacheName, msg(locale, "cad.error.externalFailed", "外部转换失败: {0}", result), locale);
                     return false;
                 }
             } catch (Exception e) {
                 logger.error("外部CAD转换执行失败: {}", cacheName, e);
-                FileConvertStatusManager.markError(cacheName, "外部转换失败: " + e.getMessage());
+                FileConvertStatusManager.markError(cacheName, msg(locale, "cad.error.externalFailed", "外部转换失败: {0}", e.getMessage()), locale);
                 return false;
             }
-        }, "正在启动外部CAD转换", "已获取转换资源，开始外部转换");
+        }, msg(locale, "cad.progress.startingExternal", "正在启动外部CAD转换"), msg(locale, "cad.progress.acquiredExternal", "已获取转换资源，开始外部转换"), locale);
     }
 
     /**
      * 带并发控制的执行方法
      */
     private boolean executeWithConcurrencyControl(String cacheName, Supplier<Boolean> task,
-                                                  String startMessage, String acquiredMessage) {
+                                                  String startMessage, String acquiredMessage, Locale locale) {
         try {
             if (!concurrentLimit.tryAcquire(30, TimeUnit.SECONDS)) {
-                FileConvertStatusManager.updateProgress(cacheName, "系统繁忙，等待资源中...", 15);
-                throw new TimeoutException("系统繁忙，请稍后重试");
+                FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.busy", "系统繁忙，等待资源中..."), 15, locale);
+                throw new TimeoutException(msg(locale, "cad.error.busy", "系统繁忙，请稍后重试"));
             }
 
-            FileConvertStatusManager.updateProgress(cacheName, acquiredMessage, 20);
+            FileConvertStatusManager.updateProgress(cacheName, acquiredMessage, 20, locale);
             return task.get();
         } catch (TimeoutException e) {
-            FileConvertStatusManager.markError(cacheName, "获取转换资源超时");
+            FileConvertStatusManager.markError(cacheName, msg(locale, "cad.error.acquireTimeout", "获取转换资源超时"), locale);
             return false;
         } catch (Exception e) {
-            FileConvertStatusManager.markError(cacheName, "转换过程异常: " + e.getMessage());
+            FileConvertStatusManager.markError(cacheName, msg(locale, "convert.error.process", "转换过程异常: {0}", e.getMessage()), locale);
             return false;
         } finally {
             concurrentLimit.release();
@@ -250,12 +254,12 @@ public class CadToPdfService {
     /**
      * 创建转换选项
      */
-    private Object createConversionOptions(String cadPreviewType, CadRasterizationOptions rasterizationOptions) {
+    private Object createConversionOptions(String cadPreviewType, CadRasterizationOptions rasterizationOptions, Locale locale) {
         return switch (cadPreviewType.toLowerCase()) {
             case "svg" -> createSvgOptions(rasterizationOptions);
             case "pdf" -> createPdfOptions(rasterizationOptions);
             case "tif", "tiff" -> createTiffOptions(rasterizationOptions);
-            default -> throw new IllegalArgumentException("不支持的预览类型: " + cadPreviewType);
+            default -> throw new IllegalArgumentException(msg(locale, "cad.error.unsupportedPreviewType", "不支持的预览类型: {0}", cadPreviewType));
         };
     }
 
@@ -263,28 +267,28 @@ public class CadToPdfService {
      * 执行外部CAD转换器
      */
     private String executeExternalCadViewer(String sDwgFile, String outFilePath, String cachefilepath,
-                                            String cadPreviewType, String cacheName) throws Exception {
+                                            String cadPreviewType, String cacheName, Locale locale) throws Exception {
         boolean isWindows = OSUtils.IS_OS_WINDOWS;
         String encoding = isWindows ? "gbk" : "utf-8";
         outFilePath = outFilePath.replace(cacheName, "");
 
         List<String> command = buildExternalCommand(sDwgFile, outFilePath, cachefilepath, cadPreviewType, cacheName, isWindows);
 
-        FileConvertStatusManager.updateProgress(cacheName, "正在执行外部转换器", 60);
+        FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.executingExternal", "正在执行外部转换器"), 60, locale);
 
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             CompletableFuture<String> conversionFuture = CompletableFuture.supplyAsync(() -> {
                 try {
                     return executeProcessWithVirtualThreads(command, cachefilepath, encoding);
                 } catch (Exception e) {
-                    throw new CompletionException("外部CAD转换失败", e);
+                    throw new CompletionException(msg(locale, "cad.error.externalCadFailed", "外部CAD转换失败"), e);
                 }
             }, executor);
 
-            FileConvertStatusManager.updateProgress(cacheName, "正在等待转换完成", 80);
+            FileConvertStatusManager.updateProgress(cacheName, msg(locale, "cad.progress.waitingExternal", "正在等待转换完成"), 80, locale);
             return conversionFuture.get(Integer.parseInt(ConfigConstants.getCadTimeout()), TimeUnit.SECONDS);
         } catch (TimeoutException e) {
-            throw new Exception("外部转换超时，已终止任务", e);
+            throw new Exception(msg(locale, "cad.error.externalTimeout", "外部转换超时，已终止任务"), e);
         }
     }
 
@@ -322,19 +326,19 @@ public class CadToPdfService {
         };
     }
 
-    private void createOutputDirectoryIfNeeded(String outputFilePath, boolean isCompressFile) {
+    private void createOutputDirectoryIfNeeded(String outputFilePath, boolean isCompressFile, Locale locale) {
         if (isCompressFile) {
-            createDirectory(new File(outputFilePath).getParentFile());
+            createDirectory(new File(outputFilePath).getParentFile(), locale);
         }
     }
 
-    private void createOutputDirectoryForExternal(String outputFilePath, String cacheName) {
-        createDirectory(new File(outputFilePath.replace(cacheName, "")));
+    private void createOutputDirectoryForExternal(String outputFilePath, String cacheName, Locale locale) {
+        createDirectory(new File(outputFilePath.replace(cacheName, "")), locale);
     }
 
-    private void createDirectory(File dir) {
+    private void createDirectory(File dir, Locale locale) {
         if (dir != null && !dir.exists() && !dir.mkdirs()) {
-            throw new RuntimeException("无法创建输出目录: " + dir.getAbsolutePath());
+            throw new RuntimeException(msg(locale, "cad.error.createOutputDir", "无法创建输出目录: {0}", dir.getAbsolutePath()));
         }
     }
 
@@ -384,13 +388,13 @@ public class CadToPdfService {
         return new TiffOptions(TiffExpectedFormat.TiffJpegRgb);
     }
 
-    private void saveConvertedFile(String outputFilePath, Image cadImage, Object options) throws IOException {
+    private void saveConvertedFile(String outputFilePath, Image cadImage, Object options, Locale locale) throws IOException {
         try (OutputStream outputStream = new FileOutputStream(outputFilePath)) {
             switch (options) {
                 case SvgOptions svgOptions -> cadImage.save(outputStream, svgOptions);
                 case PdfOptions pdfOptions -> cadImage.save(outputStream, pdfOptions);
                 case TiffOptions tiffOptions -> cadImage.save(outputStream, tiffOptions);
-                default -> throw new IllegalArgumentException("不支持的选项类型");
+                default -> throw new IllegalArgumentException(msg(locale, "cad.error.unsupportedOption", "不支持的选项类型"));
             }
         }
     }
@@ -452,7 +456,7 @@ public class CadToPdfService {
                 try {
                     return readProcessOutput(process, encoding);
                 } catch (IOException e) {
-                    throw new CompletionException("读取进程输出失败", e);
+                    throw new CompletionException(I18nUtils.message("convert.error.processOutput", "读取进程输出失败"), e);
                 }
             });
 
@@ -483,8 +487,17 @@ public class CadToPdfService {
         if (future != null && future.cancel(true)) {
             logger.info("成功取消转换任务: {}", fileName);
             runningTasks.remove(fileName);
-            FileConvertStatusManager.markError(fileName, "转换已取消");
+            FileConvertStatusManager.markError(fileName, I18nUtils.message("convert.error.cancelled", "转换已取消"));
         }
+    }
+
+    private String msg(Locale locale, String code, String defaultMessage, Object... args) {
+        return I18nUtils.message(locale, code, defaultMessage, args);
+    }
+
+    @FunctionalInterface
+    private interface ConversionSupplier {
+        boolean get(Locale locale);
     }
 
 

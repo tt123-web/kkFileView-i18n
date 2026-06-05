@@ -5,6 +5,7 @@ import cn.keking.model.FileType;
 import cn.keking.model.ReturnResponse;
 import cn.keking.utils.CaptchaUtil;
 import cn.keking.utils.DateUtils;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import cn.keking.utils.RarUtils;
 import cn.keking.utils.WebUtils;
@@ -163,7 +164,7 @@ public class FileController {
         File outFile = new File(uploadPath);
         if (!outFile.exists() && !outFile.mkdirs()) {
             logger.error("创建文件夹【{}】失败，请检查目录权限！", uploadPath);
-            return ReturnResponse.failure("创建文件夹失败，请检查目录权限！");
+            return ReturnResponse.failure(I18nUtils.message("error.folder.create.permission", "创建文件夹失败，请检查目录权限"));
         }
 
         String fileName = checkResult.getContent().toString();
@@ -175,7 +176,7 @@ public class FileController {
             return ReturnResponse.success(null);
         } catch (IOException e) {
             logger.error("文件上传失败", e);
-            return ReturnResponse.failure("文件上传失败");
+            return ReturnResponse.failure(I18nUtils.message("error.upload.failed", "文件上传失败"));
         }
     }
 
@@ -183,16 +184,16 @@ public class FileController {
     public ReturnResponse<Object> createFolder(@RequestParam(value = "path", defaultValue = "") String path,
                                                @RequestParam("folderName") String folderName) {
         if (ConfigConstants.getFileUploadDisable()) {
-            return ReturnResponse.failure("文件上传接口已禁用");
+            return ReturnResponse.failure(I18nUtils.message("error.upload.disabled", "文件上传接口已禁用"));
         }
         try {
             // 验证文件夹名称
             if (ObjectUtils.isEmpty(folderName)) {
-                return ReturnResponse.failure("文件夹名称不能为空");
+                return ReturnResponse.failure(I18nUtils.message("error.folder.empty", "文件夹名称不能为空"));
             }
 
             if (KkFileUtils.isIllegalFileName(folderName)) {
-                return ReturnResponse.failure("非法文件夹名称");
+                return ReturnResponse.failure(I18nUtils.message("error.folder.illegal", "非法文件夹名称"));
             }
             String basePath = fileDir + demoPath;
             if (!ObjectUtils.isEmpty(path)) {
@@ -201,7 +202,7 @@ public class FileController {
 
             File newFolder = new File(basePath + folderName);
             if (newFolder.exists()) {
-                return ReturnResponse.failure("文件夹已存在");
+                return ReturnResponse.failure(I18nUtils.message("error.folder.exists", "文件夹已存在"));
             }
 
             if (newFolder.mkdirs()) {
@@ -209,11 +210,11 @@ public class FileController {
                 return ReturnResponse.success();
             } else {
                 logger.error("创建文件夹失败：{}", newFolder.getAbsolutePath());
-                return ReturnResponse.failure("创建文件夹失败，请检查目录权限");
+                return ReturnResponse.failure(I18nUtils.message("error.folder.create.permission", "创建文件夹失败，请检查目录权限"));
             }
         } catch (Exception e) {
             logger.error("创建文件夹异常", e);
-            return ReturnResponse.failure("创建文件夹失败：" + e.getMessage());
+            return ReturnResponse.failure(I18nUtils.message("error.folder.create.detail", "创建文件夹失败：{0}", e.getMessage()));
         }
     }
 
@@ -253,7 +254,7 @@ public class FileController {
                 }
             }
         } else {
-            return ReturnResponse.failure("文件或文件夹不存在");
+            return ReturnResponse.failure(I18nUtils.message("error.fileOrFolder.notFound", "文件或文件夹不存在"));
         }
     }
 
@@ -470,8 +471,9 @@ public class FileController {
 
             // 如果有限制，告知用户
             if (truncated) {
-                result.put("warning", String.format(
-                        "文件数量过多（匹配 %d 个文件），仅显示前 %d 个文件（按名称排序）。请使用搜索功能缩小范围。",
+                result.put("warning", I18nUtils.message(
+                        "error.fileList.truncated",
+                        "文件数量过多（匹配 {0} 个文件），仅显示前 {1} 个文件（按名称排序）。请使用搜索功能缩小范围。",
                         actualMatchingCount, MAX_TOTAL_FILES
                 ));
                 result.put("truncated", true);
@@ -486,7 +488,7 @@ public class FileController {
             logger.error("获取文件列表失败", e);
             result.put("total", 0);
             result.put("data", Collections.emptyList());
-            result.put("error", "获取文件列表失败: " + e.getMessage());
+            result.put("error", I18nUtils.message("error.fileList.failed", "获取文件列表失败: {0}", e.getMessage()));
         }
 
         return result;
@@ -670,27 +672,27 @@ public class FileController {
      */
     private ReturnResponse<Object> fileUploadCheck(MultipartFile file, String path) {
         if (ConfigConstants.getFileUploadDisable()) {
-            return ReturnResponse.failure("文件上传接口已禁用");
+            return ReturnResponse.failure(I18nUtils.message("error.upload.disabled", "文件上传接口已禁用"));
         }
 
         String fileName = WebUtils.getFileNameFromMultipartFile(file);
         if (fileName.lastIndexOf(".") == -1) {
-            return ReturnResponse.failure("不允许上传的类型");
+            return ReturnResponse.failure(I18nUtils.message("error.upload.typeMissing", "不允许上传的类型"));
         }
         if (!KkFileUtils.isAllowedUpload(fileName)) {
-            return ReturnResponse.failure("不允许上传的文件类型: " + fileName);
+            return ReturnResponse.failure(I18nUtils.message("error.upload.fileType", "不允许上传的文件类型: {0}", fileName));
         }
         if (KkFileUtils.isIllegalFileName(fileName)) {
-            return ReturnResponse.failure("不允许上传的文件名: " + fileName);
+            return ReturnResponse.failure(I18nUtils.message("error.upload.fileName", "不允许上传的文件名: {0}", fileName));
         }
         FileType type = FileType.typeFromFileName(fileName);
         if (Objects.equals(type, FileType.OTHER)) {
-            return ReturnResponse.failure("该文件格式还不支持预览，请联系管理员，添加该格式: " + fileName);
+            return ReturnResponse.failure(I18nUtils.message("error.upload.previewUnsupported", "该文件格式还不支持预览，请联系管理员，添加该格式: {0}", fileName));
         }
 
         // 判断是否存在同名文件
         if (existsFile(fileName, path)) {
-            return ReturnResponse.failure("存在同名文件，请先删除原有文件再次上传");
+            return ReturnResponse.failure(I18nUtils.message("error.upload.duplicate", "存在同名文件，请先删除原有文件再次上传"));
         }
 
         return ReturnResponse.success(fileName);
@@ -701,27 +703,27 @@ public class FileController {
      */
     private ReturnResponse<Object> deleteFileCheck(HttpServletRequest request, String fileName, String password) {
         if (ObjectUtils.isEmpty(fileName)) {
-            return ReturnResponse.failure("文件名为空，删除失败！");
+            return ReturnResponse.failure(I18nUtils.message("error.delete.emptyName", "文件名为空，删除失败！"));
         }
         try {
             fileName = WebUtils.decodeUrl(fileName, "base64");
         } catch (Exception ex) {
             String errorMsg = String.format(BASE64_DECODE_ERROR_MSG, fileName);
-            return ReturnResponse.failure(errorMsg + "删除失败！");
+            return ReturnResponse.failure(I18nUtils.localizeKnownMessage(errorMsg + "删除失败！"));
         }
 
         if (ObjectUtils.isEmpty(fileName)) {
-            return ReturnResponse.failure("文件名为空，删除失败！");
+            return ReturnResponse.failure(I18nUtils.message("error.delete.emptyName", "文件名为空，删除失败！"));
         }
         if (fileName.contains("/")) {
             fileName = fileName.substring(fileName.lastIndexOf("/") + 1);
         }
         if (KkFileUtils.isIllegalFileName(fileName)) {
-            return ReturnResponse.failure("非法文件名，删除失败！");
+            return ReturnResponse.failure(I18nUtils.message("error.delete.illegalName", "非法文件名，删除失败！"));
         }
 
         if (ObjectUtils.isEmpty(password)) {
-            return ReturnResponse.failure("密码 or 验证码为空，删除失败！");
+            return ReturnResponse.failure(I18nUtils.message("error.delete.passwordEmpty", "密码 or 验证码为空，删除失败！"));
         }
 
         String expectedPassword = ConfigConstants.getDeleteCaptcha() ?
@@ -730,7 +732,7 @@ public class FileController {
 
         if (!password.equalsIgnoreCase(expectedPassword)) {
             logger.error("删除文件【{}】失败，密码错误！", fileName);
-            return ReturnResponse.failure("删除文件失败，密码错误！");
+            return ReturnResponse.failure(I18nUtils.message("error.delete.passwordWrong", "删除文件失败，密码错误！"));
         }
 
         return ReturnResponse.success(fileName);
@@ -747,7 +749,7 @@ public class FileController {
         }
         fileUrl = fileUrl.replaceAll("http://", "");
         if (KkFileUtils.isIllegalFileName(fileUrl)) {
-            return ReturnResponse.failure("不允许访问的路径:");
+            return ReturnResponse.failure(I18nUtils.message("error.path.denied", "不允许访问的路径:"));
         }
         return RarUtils.getTree(fileUrl);
     }

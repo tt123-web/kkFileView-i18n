@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,7 +27,7 @@
 
 <div class="loading-mask" style="display: block;">
     <div class="loading-zone">
-        <div class="text"><img src="pptx/img/loader_indicator_lite.gif">加载中...</div>
+        <div class="text"><img src="pptx/img/loader_indicator_lite.gif">${i18n.msg("preview.loading")}</div>
     </div>
 </div>
 
@@ -44,7 +44,7 @@
 
             <div class="nav-collapse collapse">
                 <p class="navbar-text pull-right">
-                    <a href="#" title="全屏" class="fullscreen-link"><i class="icon-fullscreen icon-white"></i></a>
+                    <a href="#" title="${i18n.msg("ppt.fullscreen")}" class="fullscreen-link"><i class="icon-fullscreen icon-white"></i></a>
                 </p>
             </div><!--/.nav-collapse -->
         </div>
@@ -88,7 +88,7 @@
 <script>
     var resultData = {
         "code": 1,
-        "name": "PPT预览",
+        "name": "${i18n.msg("preview.title.ppt", "PPT Preview")?js_string}",
         "totalSize": ${imgUrls ? size},
         "curPage": 1,
         "totalPage": 1,

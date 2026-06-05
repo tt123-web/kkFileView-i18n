@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8" />
-    <title>${file.name}图片预览</title>
+    <title>${i18n.msg("preview.title.name.imageMode")?replace("{0}", file.name)}</title>
     <#include "*/commonHeader.ftl">
     <link rel="stylesheet" href="css/officePicture.css"/>
 </head>
@@ -13,10 +13,10 @@
             <div class="image-container">
                 <img  class="my-photo"  id="page${img_index+1}" src="images/loading.gif" guoyu-src="${img}">
                 <div class="button-container">
-                    <button class="sszImg" >${img_index+1}/${imgUrls?size}页</button>
-                    <button class="nszImg" onclick="rotateImg('page${img_index+1}', false)">逆时针</button>
-                    <button class="sszImg" onclick="rotateImg('page${img_index+1}', true)">顺时针</button>
-                   <button onclick="recoveryImg('page${img_index+1}')">恢复</button>
+                    <button class="sszImg" >${img_index+1}/${imgUrls?size}${i18n.msg("officePicture.pageSuffix", "页")}</button>
+                    <button class="nszImg" onclick="rotateImg('page${img_index+1}', false)">${i18n.msg("officePicture.rotateLeft", "逆时针")}</button>
+                    <button class="sszImg" onclick="rotateImg('page${img_index+1}', true)">${i18n.msg("officePicture.rotateRight", "顺时针")}</button>
+                   <button onclick="recoveryImg('page${img_index+1}')">${i18n.msg("officePicture.reset", "恢复")}</button>
                 </div>
             </div>
         </div>
@@ -24,15 +24,15 @@
   
 </div>
 <#if "false" == switchDisabled>
-    <img src="images/pdf.svg" width="48" height="48" style="position: fixed; cursor: pointer; top: 40%; right: 48px; z-index: 999;" alt="使用PDF预览" title="使用PDF预览" onclick="changePreviewType('pdf')"/>
+    <img src="images/pdf.svg" width="48" height="48" style="position: fixed; cursor: pointer; top: 40%; right: 48px; z-index: 999;" alt="${i18n.msg("officePicture.usePdf", "使用PDF预览")}" title="${i18n.msg("officePicture.usePdf", "使用PDF预览")}" onclick="changePreviewType('pdf')"/>
 </#if>
 
 <!-- 页码跳转输入框 -->
 <div id="pageJumpBox" style="position: fixed; top: 20px; right: 120px; background: white; padding: 10px; border: 1px solid #ddd; box-shadow: 0 2px 5px rgba(0,0,0,0.2); display: none; z-index: 1000;">
-    <div style="margin-bottom: 5px; font-size: 14px;">跳转到第几页?</div>
+    <div style="margin-bottom: 5px; font-size: 14px;">${i18n.msg("officePicture.jumpLabel", "跳转到第几页?")}</div>
     <input type="number" id="jumpPageInput" style="width: 60px; padding: 5px; border: 1px solid #ccc;" min="1" max="${imgUrls?size}" value="1">
-    <button onclick="jumpToPage()" style="margin-left: 5px; padding: 5px 10px; background: #007bff; color: white; border: none; cursor: pointer;">跳转</button>
-    <button onclick="hidePageJumpBox()" style="margin-left: 5px; padding: 5px 10px; background: #6c757d; color: white; border: none; cursor: pointer;">关闭</button>
+    <button onclick="jumpToPage()" style="margin-left: 5px; padding: 5px 10px; background: #007bff; color: white; border: none; cursor: pointer;">${i18n.msg("officePicture.jump", "跳转")}</button>
+    <button onclick="hidePageJumpBox()" style="margin-left: 5px; padding: 5px 10px; background: #6c757d; color: white; border: none; cursor: pointer;">${i18n.msg("officePicture.close", "关闭")}</button>
 </div>
 
 
@@ -41,6 +41,7 @@
  // 获取页码参数，默认为1
  var targetPage = ${page!1};
  var totalPages = ${imgUrls?size};
+ var invalidPageMessage = '${i18n.msg("officePicture.invalidPage", "请输入有效的页码")?js_string}';
  
  // 如果页码超出范围，设为第一页
  if (targetPage < 1 || targetPage > totalPages) {
@@ -150,7 +151,7 @@
      var pageNum = parseInt(pageInput.value);
      
      if (isNaN(pageNum) || pageNum < 1 || pageNum > totalPages) {
-         alert('请输入有效的页码 (1-' + totalPages + ')');
+         alert(invalidPageMessage + ' (1-' + totalPages + ')');
          return;
      }
      

@@ -83,11 +83,12 @@ public class CadFilePreviewImpl implements FilePreview {
                     // 返回等待页面
                     model.addAttribute("fileName", fileName);
 					model.addAttribute("time", refreshSchedule);
-                    model.addAttribute("message", "文件正在转换中，请稍候...");
+                    model.addAttribute("message", I18nUtils.message("conversion.waiting.file", "文件正在转换中，请稍候..."));
                     return WAITING_FILE_PREVIEW_PAGE;
                 } catch (Exception e) {
                     logger.error("Failed to start CAD conversion: {}", filePath, e);
-                    return otherFilePreview.notSupportedFile(model, fileAttribute, "CAD转换异常，请联系管理员");
+                    return otherFilePreview.notSupportedFile(model, fileAttribute,
+                            I18nUtils.message("error.convert.cad.start", "CAD转换异常，请联系管理员"));
                 }
             }
         }

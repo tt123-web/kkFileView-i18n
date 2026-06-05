@@ -7,6 +7,7 @@ import cn.keking.service.FileHandlerService;
 import cn.keking.service.FilePreview;
 import cn.keking.utils.DownloadUtils;
 import cn.keking.utils.EncodingDetects;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import org.apache.commons.codec.binary.Base64;
 import org.slf4j.Logger;
@@ -77,7 +78,7 @@ public class SimTextFilePreviewImpl implements FilePreview {
             return null;
         }
         if (!file.exists() || file.length() == 0) {
-            return "KK提醒您：文件不存在或者已经被删除了!";
+            return I18nUtils.message("error.file.deleted", "KK提醒您：文件不存在或者已经被删除了!");
         } else {
             String charset = EncodingDetects.getJavaEncode(filePath);
             if ("ASCII".equals(charset)) {

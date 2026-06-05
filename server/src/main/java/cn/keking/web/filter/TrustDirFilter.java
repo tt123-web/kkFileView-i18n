@@ -2,6 +2,7 @@ package cn.keking.web.filter;
 
 import cn.keking.config.ConfigConstants;
 import cn.keking.model.ReturnResponse;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.KkFileUtils;
 import cn.keking.utils.WebUtils;
 import io.mola.galimatias.GalimatiasParseException;
@@ -47,7 +48,18 @@ public class TrustDirFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
         String url = WebUtils.getSourceUrl(request);
         if (!allowPreview(url)) {
-            response.getWriter().write(this.notTrustDirView);
+            Locale locale = I18nUtils.resolveLocale(request);
+            String html = this.notTrustDirView == null
+                    ? "<html lang=\"${current_lang}\"><body><h1>${trust_message}</h1><p>${trust_contact}</p></body></html>"
+                    : this.notTrustDirView;
+            html = html.replace("${trust_message}", I18nUtils.message(locale,
+                            "trust.dir.message", "预览源文件来自未授信的目录，请停止访问！"))
+                    .replace("${trust_contact}", I18nUtils.message(locale,
+                            "trust.contact", "有任何疑问，请加入kk开源社区知识星球咨询："))
+                    .replace("${current_lang}", locale.toLanguageTag());
+            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+            response.setContentType("text/html;charset=UTF-8");
+            response.getWriter().write(html);
             response.getWriter().close();
         } else {
             chain.doFilter(request, response);

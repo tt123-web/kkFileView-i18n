@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>kkFileView 版本记录</title>
+    <title>${i18n.msg("page.record.title")}</title>
     <link rel="icon" href="./favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +13,11 @@
     <link rel="stylesheet" href="css/main-pages.css"/>
     <script type="text/javascript" src="js/jquery-3.6.1.min.js"></script>
     <script type="text/javascript" src="bootstrap/js/bootstrap.min.js"></script>
+    <style>
+        .language-switch { float: right; margin-top: 8px; }
+        .language-switch a { color: rgba(255,255,255,0.82); padding: 7px 8px; display: inline-block; text-decoration: none; }
+        .language-switch a.active { color: #fff; font-weight: 600; }
+    </style>
 </head>
 
 <body class="app-shell">
@@ -22,12 +27,16 @@
             <a class="navbar-brand" href="https://kkview.cn" target="_blank">kkFileView</a>
         </div>
         <ul class="nav navbar-nav">
-            <li><a href="./index">首页</a></li>
-            <li><a href="./integrated">接入说明</a></li>
-            <li class="active"><a href="./record">版本发布记录</a></li>
-            <li><a href="./sponsor">赞助开源</a></li>
-            <li><a href="./contact">技术支持</a></li>
+            <li><a href="./index">${i18n.msg("nav.home")}</a></li>
+            <li><a href="./integrated">${i18n.msg("nav.integrated")}</a></li>
+            <li class="active"><a href="./record">${i18n.msg("nav.record")}</a></li>
+            <li><a href="./sponsor">${i18n.msg("nav.sponsor")}</a></li>
+            <li><a href="./contact">${i18n.msg("nav.contact")}</a></li>
         </ul>
+        <div class="language-switch" aria-label="${i18n.msg("app.language.switch")}">
+            <a href="${i18n.url('zh')?html}" class="<#if currentLang == 'zh'>active</#if>">${i18n.msg("app.lang.zh")}</a>
+            <a href="${i18n.url('en')?html}" class="<#if currentLang == 'en'>active</#if>">${i18n.msg("app.lang.en")}</a>
+        </div>
     </div>
 </nav>
 

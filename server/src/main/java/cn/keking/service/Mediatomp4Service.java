@@ -3,6 +3,7 @@ package cn.keking.service;
 import cn.keking.config.ConfigConstants;
 import cn.keking.model.FileAttribute;
 import cn.keking.utils.FileConvertStatusManager;
+import cn.keking.utils.I18nUtils;
 import org.bytedeco.ffmpeg.global.avcodec;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
 import org.bytedeco.javacv.FFmpegFrameRecorder;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -92,8 +94,9 @@ public class Mediatomp4Service {
             String filePath, String outFilePath,String cacheName, FileAttribute fileAttribute) {
 
         String taskId = generateTaskId(filePath);
+        Locale locale = I18nUtils.currentLocale();
         // 立即创建初始状态，防止重复执行
-        FileConvertStatusManager.startConvert(cacheName);
+        FileConvertStatusManager.startConvert(cacheName, locale);
         CompletableFuture<Boolean> resultFuture = new CompletableFuture<>();
 
         // 创建转换线程
@@ -126,7 +129,8 @@ public class Mediatomp4Service {
             return resultFuture;
 
         } catch (Exception e) {
-            FileConvertStatusManager.markError(cacheName, "转换过程异常: " + e.getMessage());
+            FileConvertStatusManager.markError(cacheName,
+                    I18nUtils.message(locale, "convert.error.process", "转换过程异常: {0}", e.getMessage()), locale);
             resultFuture.completeExceptionally(e);
             cleanupFailedFile(outFilePath);
             return resultFuture;
@@ -145,10 +149,11 @@ public class Mediatomp4Service {
         try {
             File sourceFile = new File(filePath);
             if (!sourceFile.exists()) {
-                throw new FileNotFoundException("源文件不存在: " + filePath);
+                throw new FileNotFoundException(I18nUtils.message("convert.error.sourceNotFound", "源文件不存在: {0}", filePath));
             }
             File desFile = new File(outFilePath);
-            FileConvertStatusManager.updateProgress(cacheName, "正在启动转换任务", 10);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.startingTask", "正在启动转换任务"), 10);
             // 初始化抓取器
             frameGrabber = new FFmpegFrameGrabber(sourceFile);
             frameGrabber.setOption("stimeout", "10000000"); // 10秒超时
@@ -164,7 +169,8 @@ public class Mediatomp4Service {
 
             configureRecorder(recorder, frameGrabber);
             recorder.start();
-            FileConvertStatusManager.updateProgress(cacheName, "正在启动转换任务", 40);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.startingTask", "正在启动转换任务"), 40);
             // 创建任务上下文
             context = new ConversionContext(frameGrabber, recorder);
 
@@ -182,7 +188,7 @@ public class Mediatomp4Service {
             // 检查是否是取消操作
             if (context != null && context.cancelled.get()) {
                 logger.info("转换任务 {} 被取消", taskId);
-                throw new CancellationException("转换被用户取消");
+                throw new CancellationException(I18nUtils.message("convert.error.userCancelled", "转换被用户取消"));
             }
             throw e;
         } finally {
@@ -221,11 +227,12 @@ public class Mediatomp4Service {
                 // 检查超时：如果30秒没有新帧，认为超时
                 if (System.currentTimeMillis() - lastFrameTime > 30000) {
                     logger.warn("任务 {} 帧读取超时，可能文件损坏", taskId);
-                    throw new TimeoutException("帧读取超时");
+                    throw new TimeoutException(I18nUtils.message("convert.error.frameReadTimeout", "帧读取超时"));
                 }
                 // 尝试抓取帧
                 frame = grabber.grabFrame();
-                FileConvertStatusManager.updateProgress(cacheName, "正在启动转换任务", 60);
+                FileConvertStatusManager.updateProgress(cacheName,
+                        I18nUtils.message("convert.progress.startingTask", "正在启动转换任务"), 60);
                 if (frame == null) {
                     consecutiveNullFrames++;
 
@@ -249,13 +256,14 @@ public class Mediatomp4Service {
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         if (context.cancelled.get()) {
-                            throw new CancellationException("转换被取消");
+                            throw new CancellationException(I18nUtils.message("convert.error.cancelled.short", "转换被取消"));
                         }
                         throw e;
                     }
                     continue;
                 }
-                FileConvertStatusManager.updateProgress(cacheName, "正在启动转换任务", 80);
+                FileConvertStatusManager.updateProgress(cacheName,
+                        I18nUtils.message("convert.progress.startingTask", "正在启动转换任务"), 80);
                 // 成功获取到帧，重置计数器
                 consecutiveNullFrames = 0;
                 lastFrameTime = System.currentTimeMillis();
@@ -290,7 +298,8 @@ public class Mediatomp4Service {
             // 完成录制
             recorder.stop();
             recorder.close();
-            FileConvertStatusManager.updateProgress(cacheName, "正在启动转换任务", 100);
+            FileConvertStatusManager.updateProgress(cacheName,
+                    I18nUtils.message("convert.progress.startingTask", "正在启动转换任务"), 100);
             long totalTime = System.currentTimeMillis() - startTime;
             double fps = totalTime > 0 ? (frameCount * 1000.0) / totalTime : 0;
             logger.info("任务 {} 转换完成: {} 帧, 耗时: {}ms, 平均速度: {} fps",
@@ -302,7 +311,7 @@ public class Mediatomp4Service {
             // 如果是取消操作，不记录为错误
             if (context.cancelled.get()) {
                 logger.info("任务 {} 在处理中被取消", taskId);
-                throw new CancellationException("转换被取消");
+                throw new CancellationException(I18nUtils.message("convert.error.cancelled.short", "转换被取消"));
             }
             throw e;
         }
@@ -464,7 +473,7 @@ public class Mediatomp4Service {
                                       FileAttribute fileAttribute) throws Exception {
         File sourceFile = new File(filePath);
         if (!sourceFile.exists()) {
-            throw new FileNotFoundException("源文件不存在: " + filePath);
+            throw new FileNotFoundException(I18nUtils.message("convert.error.sourceNotFound", "源文件不存在: {0}", filePath));
         }
 
     }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>kkFileView 演示页</title>
+    <title>${i18n.msg("home.title")}</title>
     <link rel="icon" href="./favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +33,23 @@
         #table a:not(.btn):hover {
             color: var(--brand) !important;
         }
+
+        .language-switch {
+            float: right;
+            margin-top: 8px;
+        }
+
+        .language-switch a {
+            color: rgba(255, 255, 255, 0.82);
+            padding: 7px 8px;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .language-switch a.active {
+            color: #fff;
+            font-weight: 600;
+        }
     </style>
 </head>
 
@@ -45,7 +62,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                <h4 class="modal-title">删除文件</h4>
+                <h4 class="modal-title">${i18n.msg("home.delete.title")}</h4>
             </div>
             <br>
             <input type="text" id="deleteCaptchaFileName" style="display: none">
@@ -54,11 +71,11 @@
                     <img id="deleteCaptchaImg" alt="deleteCaptchaImg" src="">
                     &nbsp;&nbsp;&nbsp;&nbsp;
                 </span>
-                <input type="text" id="deleteCaptchaText" class="form-control" placeholder="请输入验证码">
+                <input type="text" id="deleteCaptchaText" class="form-control" placeholder="${i18n.msg("home.delete.captcha.placeholder")}">
             </div>
             <div class="modal-footer" style="text-align: center">
-                <button type="button" id="deleteCaptchaConfirmBtn" class="btn btn-danger">确认删除</button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                <button type="button" id="deleteCaptchaConfirmBtn" class="btn btn-danger">${i18n.msg("home.delete.confirm")}</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">${i18n.msg("home.action.cancel")}</button>
             </div>
         </div>
     </div>
@@ -71,12 +88,16 @@
             <a class="navbar-brand" href="https://kkview.cn" target='_blank'>kkFileView</a>
         </div>
         <ul class="nav navbar-nav">
-            <li class="active"><a href="./index">首页</a></li>
-            <li><a href="./integrated">接入说明</a></li>
-            <li><a href="./record">版本发布记录</a></li>
-            <li><a href="./sponsor">赞助开源</a></li>
-            <li><a href="./contact">技术支持</a></li>
+            <li class="active"><a href="./index">${i18n.msg("nav.home")}</a></li>
+            <li><a href="./integrated">${i18n.msg("nav.integrated")}</a></li>
+            <li><a href="./record">${i18n.msg("nav.record")}</a></li>
+            <li><a href="./sponsor">${i18n.msg("nav.sponsor")}</a></li>
+            <li><a href="./contact">${i18n.msg("nav.contact")}</a></li>
         </ul>
+        <div class="language-switch" aria-label="${i18n.msg("app.language.switch")}">
+            <a href="${i18n.url('zh')?html}" class="<#if currentLang == 'zh'>active</#if>">${i18n.msg("app.lang.zh")}</a>
+            <a href="${i18n.url('en')?html}" class="<#if currentLang == 'en'>active</#if>">${i18n.msg("app.lang.en")}</a>
+        </div>
     </div>
 </nav>
 
@@ -87,16 +108,16 @@
                 <div class="hero-copy">
                     <div class="home-hero-layout">
                         <div class="home-hero-copy">
-                    <span class="eyebrow">Preview Engine / Demo Portal</span>
-                <h1 class="hero-title">开源的万能文件预览系统</h1>
+                    <span class="eyebrow">${i18n.msg("home.hero.eyebrow")}</span>
+                <h1 class="hero-title">${i18n.msg("home.hero.title")}</h1>
                     <p class="hero-subtitle">
-                        kkFileView 提供统一的文件预览入口，覆盖 5 大文件族群、70+ 常见文件类型，支持文件链接预览、上传文件预览，以及业务系统里的常见接入方式。
+                        ${i18n.msg("home.hero.subtitle")}
                     </p>
                     <div class="hero-actions">
-                        <a class="hero-link primary" href="#demo-lab">开始体验</a>
-                        <a class="hero-link secondary" href="./integrated">查看接入说明</a>
-                        <a class="hero-link secondary" href="./record">版本发布记录</a>
-                        <a class="hero-link secondary" href="./sponsor">赞助开源</a>
+                        <a class="hero-link primary" href="#demo-lab">${i18n.msg("home.hero.start")}</a>
+                        <a class="hero-link secondary" href="./integrated">${i18n.msg("home.hero.integration")}</a>
+                        <a class="hero-link secondary" href="./record">${i18n.msg("nav.record")}</a>
+                        <a class="hero-link secondary" href="./sponsor">${i18n.msg("nav.sponsor")}</a>
                     </div>
                         </div>
                         <div class="home-hero-side">
@@ -127,19 +148,18 @@
         <section class="feature-section">
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow">Capability Map</span>
-                    <h2>支持丰富的文件类型预览</h2>
+                    <span class="eyebrow">${i18n.msg("home.feature.eyebrow")}</span>
+                    <h2>${i18n.msg("home.feature.title")}</h2>
                 </div>
                 <p>
-                    你可以先快速扫一遍支持范围，再判断它是否适合接入你的业务系统。
-                    如果你有新增格式建议，也欢迎继续到开源社区补充。
+                    ${i18n.msg("home.feature.desc")}
                 </p>
             </div>
             <div class="feature-grid">
                 <article class="feature-card">
                     <span class="tag brand">Office</span>
-                    <h3>办公文档</h3>
-                    <p>面向日常业务流里最常见的 Office、WPS 与 LibreOffice 文档。</p>
+                    <h3>${i18n.msg("home.feature.office.title")}</h3>
+                    <p>${i18n.msg("home.feature.office.desc")}</p>
                     <ul>
                         <li>doc / docx / xls / xlsx / ppt / pptx / csv / tsv</li>
                         <li>wps / dps / et / ett / wpt</li>
@@ -148,8 +168,8 @@
                 </article>
                 <article class="feature-card">
                     <span class="tag highlight">Engineering</span>
-                    <h3>CAD 与 3D</h3>
-                    <p>覆盖设计、制造和工程协同链路里经常出现的模型与图纸格式。</p>
+                    <h3>${i18n.msg("home.feature.engineering.title")}</h3>
+                    <p>${i18n.msg("home.feature.engineering.desc")}</p>
                     <ul>
                         <li>dwg / dxf / dwf / dwt / plt / cf2</li>
                         <li>obj / 3ds / stl / gltf / glb / fbx / dae</li>
@@ -158,28 +178,28 @@
                 </article>
                 <article class="feature-card">
                     <span class="tag">Image</span>
-                    <h3>图片与图像</h3>
-                    <p>支持常规位图、多页图像、矢量图，以及较新的移动端图片格式。</p>
+                    <h3>${i18n.msg("home.feature.image.title")}</h3>
+                    <p>${i18n.msg("home.feature.image.desc")}</p>
                     <ul>
                         <li>jpg / png / gif / bmp / webp / heic</li>
                         <li>tif / tiff / tga / svg / wmf / emf</li>
-                        <li>翻转、缩放、镜像等交互能力</li>
+                        <li>${i18n.msg("home.feature.image.item.interaction")}</li>
                     </ul>
                 </article>
                 <article class="feature-card">
                     <span class="tag brand">Archive</span>
-                    <h3>压缩与文本</h3>
-                    <p>压缩包目录浏览、纯文本渲染、源码文件高亮都属于默认能力范围。</p>
+                    <h3>${i18n.msg("home.feature.archive.title")}</h3>
+                    <p>${i18n.msg("home.feature.archive.desc")}</p>
                     <ul>
                         <li>zip / rar / jar / tar / gzip / 7z</li>
                         <li>txt / md / xml / java / js / css / py / php</li>
-                        <li>支持目录访问、搜索和服务端分页</li>
+                        <li>${i18n.msg("home.feature.archive.item.browse")}</li>
                     </ul>
                 </article>
                 <article class="feature-card">
                     <span class="tag warn">Media</span>
-                    <h3>音视频与邮件</h3>
-                    <p>覆盖业务里常见的媒体文件与邮件归档场景，兼顾转码和直接预览。</p>
+                    <h3>${i18n.msg("home.feature.media.title")}</h3>
+                    <p>${i18n.msg("home.feature.media.desc")}</p>
                     <ul>
                         <li>mp3 / wav / mp4 / flv / avi / mov / mkv</li>
                         <li>eml / msg 邮件文件</li>
@@ -188,12 +208,12 @@
                 </article>
                 <article class="feature-card">
                     <span class="tag">Security</span>
-                    <h3>接入能力</h3>
-                    <p>除了预览类型本身，首页也需要把接入时常用的控制项直接暴露出来。</p>
+                    <h3>${i18n.msg("home.feature.access.title")}</h3>
+                    <p>${i18n.msg("home.feature.access.desc")}</p>
                     <ul>
-                        <li>支持 AES、Basic Auth、FTP 参数扩展</li>
-                        <li>支持页码、高亮、水印、密码与缓存刷新</li>
-                        <li>支持本地上传、目录浏览、文件删除</li>
+                        <li>${i18n.msg("home.feature.access.item.protocol")}</li>
+                        <li>${i18n.msg("home.feature.access.item.options")}</li>
+                        <li>${i18n.msg("home.feature.access.item.local")}</li>
                     </ul>
                 </article>
             </div>
@@ -203,29 +223,29 @@
             <div class="workspace-card">
                 <div class="workspace-header">
                     <div>
-                        <span class="eyebrow">Demo Lab</span>
-                        <h3>文件链接预览</h3>
-                        <p>这里统一承接两种预览来源：直接输入 URL，或者从本地文件目录里选择文件。参数和操作入口都尽量收在一起。</p>
+                        <span class="eyebrow">${i18n.msg("home.workspace.eyebrow")}</span>
+                        <h3>${i18n.msg("home.workspace.title")}</h3>
+                        <p>${i18n.msg("home.workspace.desc")}</p>
                     </div>
                     <div class="note-row">
-                        <span class="note-pill">URL 预览</span>
-                        <span class="note-pill">支持目录级访问</span>
-                        <span class="note-pill">服务端分页</span>
-                        <span class="note-pill">搜索与删除</span>
+                        <span class="note-pill">${i18n.msg("home.note.url")}</span>
+                        <span class="note-pill">${i18n.msg("home.note.directory")}</span>
+                        <span class="note-pill">${i18n.msg("home.note.pagination")}</span>
+                        <span class="note-pill">${i18n.msg("home.note.search")}</span>
                     </div>
                 </div>
 
                 <div class="source-grid">
                     <div class="source-card">
-                        <h4>输入 URL 直接试跑</h4>
-                        <p>贴入文件地址，按需叠加页码、高亮、水印、AES 和跨域参数，直接在新窗口验证最终预览行为。</p>
+                        <h4>${i18n.msg("home.url.title")}</h4>
+                        <p>${i18n.msg("home.url.desc")}</p>
                         <#if "${kkkey}" != "false" >
                             <p>
-                                程序已启用秘钥访问。
+                                ${i18n.msg("home.key.enabled")}
                                 <#if isshowkey>
-                                    当前接入秘钥为 <span class="text-highlight">${kkkey}</span>。
+                                    ${i18n.msg("home.key.current")} <span class="text-highlight">${kkkey}</span>
                                 <#else>
-                                    如需秘钥，请联系管理员。
+                                    ${i18n.msg("home.key.contact")}
                                 </#if>
                             </p>
                         </#if>
@@ -234,30 +254,30 @@
                                 <input type="hidden" name="url"/>
                                 <div class="preview-options">
                                     <div class="preview-switches">
-                                        <label><input type="checkbox" name="forceUpdatedCache" value="true"/> 更新缓存</label>
-                                        <label><input type="checkbox" name="kkagent" value="true"/> 跨域代理</label>
-                                        <label><input type="checkbox" id="encryption" name="encryption" value="aes"/> AES 加密</label>
+                                        <label><input type="checkbox" name="forceUpdatedCache" value="true"/> ${i18n.msg("home.option.forceCache")}</label>
+                                        <label><input type="checkbox" name="kkagent" value="true"/> ${i18n.msg("home.option.proxy")}</label>
+                                        <label><input type="checkbox" id="encryption" name="encryption" value="aes"/> ${i18n.msg("home.option.aes")}</label>
                                     </div>
                                     <div class="preview-grid">
-                                        <input type="text" id="filePassword" name="filePassword" class="form-control" placeholder="文件密码"/>
-                                        <input type="text" id="page" name="page" class="form-control" placeholder="页码"/>
-                                        <input type="text" id="highlightall" name="highlightall" class="form-control" placeholder="高亮关键字"/>
-                                        <input type="text" id="watermarkTxt" name="watermarkTxt" class="form-control" placeholder="水印文本"/>
+                                        <input type="text" id="filePassword" name="filePassword" class="form-control" placeholder="${i18n.msg("home.placeholder.password")}"/>
+                                        <input type="text" id="page" name="page" class="form-control" placeholder="${i18n.msg("home.placeholder.page")}"/>
+                                        <input type="text" id="highlightall" name="highlightall" class="form-control" placeholder="${i18n.msg("home.placeholder.highlight")}"/>
+                                        <input type="text" id="watermarkTxt" name="watermarkTxt" class="form-control" placeholder="${i18n.msg("home.placeholder.watermark")}"/>
                                         <#if isshowkey>
-                                            <input type="text" id="kkkey" name="key" class="form-control" placeholder="KK 秘钥"/>
+                                            <input type="text" id="kkkey" name="key" class="form-control" placeholder="${i18n.msg("home.placeholder.key")}"/>
                                         </#if>
                                     </div>
                                 </div>
                                 <div class="preview-url">
-                                    <input type="text" id="_url" class="form-control" placeholder="请输入预览文件 URL，例如 https://example.com/demo.pdf"/>
-                                    <input type="submit" value="立即预览" class="preview-submit">
+                                    <input type="text" id="_url" class="form-control" placeholder="${i18n.msg("home.placeholder.url")}"/>
+                                    <input type="submit" value="${i18n.msg("home.action.preview")}" class="preview-submit">
                                 </div>
                             </form>
                             <div class="alert alert-danger alert-dismissable hide" role="alert" id="previewCheckAlert">
                                 <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
-                                <strong>请输入正确的 URL</strong>
+                                <strong>${i18n.msg("home.validation.url")}</strong>
                             </div>
                         </div>
                     </div>
@@ -265,43 +285,43 @@
 
                 <div class="section-heading">
                     <div>
-                        <span class="eyebrow">Local Source</span>
-                        <h2>上传文件预览</h2>
+                        <span class="eyebrow">${i18n.msg("home.local.eyebrow")}</span>
+                        <h2>${i18n.msg("home.local.title")}</h2>
                     </div>
                 </div>
 
                 <div class="toolbar-grid">
                     <div class="toolbar-card">
-                        <h4>文件操作</h4>
+                        <h4>${i18n.msg("home.file.operation")}</h4>
                         <#if fileUploadDisable == false>
                             <form enctype="multipart/form-data" id="fileUpload">
                                 <div class="toolbar-inline">
                                     <input type="file" id="file" name="file" class="form-control"/>
-                                    <input type="button" id="fileUploadBtn" class="btn toolbar-btn" value="上传文件"/>
-                                    <input type="button" id="newFolderBtn" class="btn toolbar-btn" value="新建文件夹"/>
+                                    <input type="button" id="fileUploadBtn" class="btn toolbar-btn" value="${i18n.msg("home.file.upload")}"/>
+                                    <input type="button" id="newFolderBtn" class="btn toolbar-btn" value="${i18n.msg("home.folder.new")}"/>
                                 </div>
                             </form>
                         <#else>
                             <div class="disabled-upload">
                                 <div class="alert alert-warning">
                                     <span class="glyphicon glyphicon-info-sign"></span>
-                                    文件上传功能已禁用。如需开启，请修改配置文件或联系管理员。
+                                    ${i18n.msg("home.upload.disabled")}
                                 </div>
                             </div>
                         </#if>
                     </div>
                     <div class="toolbar-card">
-                        <h4>快速搜索</h4>
+                        <h4>${i18n.msg("home.search.title")}</h4>
                         <div class="toolbar-inline">
-                            <input type="text" id="searchInput" class="form-control" placeholder="搜索文件名..." value="${searchText!''}">
-                            <button class="btn toolbar-btn" type="button" onclick="performSearch()">搜索</button>
-                            <button class="btn toolbar-btn" type="button" onclick="clearSearch()">清除</button>
+                            <input type="text" id="searchInput" class="form-control" placeholder="${i18n.msg("home.search.placeholder")}" value="${searchText!''}">
+                            <button class="btn toolbar-btn" type="button" onclick="performSearch()">${i18n.msg("home.search.action")}</button>
+                            <button class="btn toolbar-btn" type="button" onclick="clearSearch()">${i18n.msg("home.search.clear")}</button>
                         </div>
                     </div>
                 </div>
 
                 <ol class="modern-breadcrumb" id="pathBreadcrumb" style="display: none;">
-                    <li><a href="javascript:void(0);" onclick="changeDirectory('')">根目录</a></li>
+                    <li><a href="javascript:void(0);" onclick="changeDirectory('')">${i18n.msg("home.breadcrumb.root")}</a></li>
                 </ol>
 
                 <div class="modal fade" id="newFolderModal" tabindex="-1" role="dialog">
@@ -311,14 +331,14 @@
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
-                                <h4 class="modal-title">新建文件夹</h4>
+                                <h4 class="modal-title">${i18n.msg("home.folder.new")}</h4>
                             </div>
                             <div class="modal-body">
-                                <input type="text" id="newFolderName" class="form-control" placeholder="请输入文件夹名称"/>
+                                <input type="text" id="newFolderName" class="form-control" placeholder="${i18n.msg("home.folder.name.placeholder")}"/>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn toolbar-btn" onclick="createNewFolder()">创建</button>
-                                <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                                <button type="button" class="btn toolbar-btn" onclick="createNewFolder()">${i18n.msg("home.action.create")}</button>
+                                <button type="button" class="btn btn-default" data-dismiss="modal">${i18n.msg("home.action.cancel")}</button>
                             </div>
                         </div>
                     </div>
@@ -361,6 +381,39 @@
     // 全局变量
     var currentPath = '';
     var currentSearchText = '';
+    var currentLang = '${currentLang!"zh"}';
+    var keyAccessHint = '<#if isshowkey><#if "${kkkey}" != "false" >${kkkey?js_string}</#if><#else>${i18n.msg("home.key.admin")?js_string}</#if>';
+    var aesPromptText = '<#if isshowaeskey><#if aeskey?? && aeskey != "false" && aeskey != "">${i18n.msg("home.prompt.aes.current")?js_string}${aeskey?js_string}<#else>${i18n.msg("home.prompt.aes.admin")?js_string}</#if><#else>${i18n.msg("home.prompt.aes.input")?js_string}</#if>';
+    var i18nText = {
+        deletePasswordError: '${i18n.msg("home.delete.password.error")?js_string}',
+        confirmDeleteFolder: '${i18n.msg("home.confirm.delete.folder")?js_string}',
+        confirmDeleteFile: '${i18n.msg("home.confirm.delete.file")?js_string}',
+        promptPassword: '${i18n.msg("home.prompt.password")?js_string}',
+        keyRequired: '${i18n.msg("home.key.required")?js_string}',
+        tableName: '${i18n.msg("home.table.name")?js_string}',
+        tableType: '${i18n.msg("home.table.type")?js_string}',
+        tableModified: '${i18n.msg("home.table.modified")?js_string}',
+        tableSize: '${i18n.msg("home.table.size")?js_string}',
+        tableAction: '${i18n.msg("home.table.action")?js_string}',
+        tableFolder: '${i18n.msg("home.table.folder")?js_string}',
+        tableFile: '${i18n.msg("home.table.file")?js_string}',
+        tableEnter: '${i18n.msg("home.table.enter")?js_string}',
+        tableDelete: '${i18n.msg("home.table.delete")?js_string}',
+        tablePreview: '${i18n.msg("home.table.preview")?js_string}',
+        breadcrumbRoot: '${i18n.msg("home.breadcrumb.root")?js_string}',
+        folderRequired: '${i18n.msg("home.alert.folder.required")?js_string}',
+        folderInvalid: '${i18n.msg("home.alert.folder.invalid")?js_string}',
+        folderCreateFailed: '${i18n.msg("home.alert.folder.create.failed")?js_string}',
+        folderCreateRetry: '${i18n.msg("home.alert.folder.retry")?js_string}',
+        fileSelect: '${i18n.msg("home.alert.file.select")?js_string}',
+        uploadFailed: '${i18n.msg("home.alert.upload.failed")?js_string}',
+        uploadAdmin: '${i18n.msg("home.alert.upload.admin")?js_string}',
+        uploadMax: '${i18n.msg("home.alert.upload.max", "上传的文件不能超过{0}喔！！！")?replace("{0}", size)?js_string}',
+        uploadUnsupported: '${i18n.msg("home.alert.upload.unsupported", "您的浏览器暂不支持上传，确保上传文件不要超过{0}")?replace("{0}", size)?js_string}',
+        uploadWarning: '${i18n.msg("home.alert.upload.warning")?js_string}',
+        uploadZero: '${i18n.msg("home.alert.upload.zero")?js_string}',
+        uploadRetry: '${i18n.msg("home.alert.upload.retry")?js_string}'
+    };
     
     <#if deleteCaptcha >
         $("#deleteCaptchaImg").click(function() {
@@ -371,7 +424,7 @@
             var deleteCaptchaText = $("#deleteCaptchaText").val();
             $.get('${baseUrl}deleteFile?fileName=' + fileName +'&password=' + deleteCaptchaText, function(data){
                 if ("删除文件失败，密码错误！" === data.msg) {
-                    alert(data.msg);
+                    alert(i18nText.deletePasswordError);
                 } else {
                     $('#table').bootstrapTable("refresh", {});
                     $("#deleteCaptchaText").val("");
@@ -380,7 +433,7 @@
             });
         });
         function deleteFile(fileName, isFolder) {
-            var message = isFolder ? '你确定要删除这个文件夹吗？（包含所有子文件）' : '你确定要删除这个文件吗？';
+            var message = isFolder ? i18nText.confirmDeleteFolder : i18nText.confirmDeleteFile;
             if (window.confirm(message)) {
                 $("#deleteCaptchaImg").click();
                 $("#deleteCaptchaFileName").val(fileName);
@@ -390,14 +443,14 @@
         }
     <#else>
         function deleteFile(fileName, isFolder) {
-            var message = isFolder ? '你确定要删除这个文件夹吗？（包含所有子文件）' : '你确定要删除这个文件吗？';
+            var message = isFolder ? i18nText.confirmDeleteFolder : i18nText.confirmDeleteFile;
             if (window.confirm(message)) {
-                password = prompt("请输入默认密码:123456");
+                password = prompt(i18nText.promptPassword);
                 $.ajax({
                     url: '${baseUrl}deleteFile?fileName=' + fileName +'&password='+password,
                     success: function (data) {
                         if ("删除文件失败，密码错误！" === data.msg) {
-                            alert(data.msg);
+                            alert(i18nText.deletePasswordError);
                         } else {
                             $("#table").bootstrapTable("refresh", {});
                         }
@@ -418,7 +471,7 @@
         <#if "${kkkey}" != "false" >
             var kkkey = document.getElementById("kkkey");
             if (!kkkey || kkkey.value == "") {
-                alert("程序需要秘钥接入，请输入秘钥:<#if isshowkey><#if "${kkkey}" != "false" >${kkkey}</#if><#else>,联系系统管理员获取</#if>");
+                alert(i18nText.keyRequired + keyAccessHint);
                 return false;
             }
         </#if>
@@ -496,10 +549,10 @@
             showRefresh: false,
             showColumns: false,
             clickToSelect: true,
-            locale: 'zh-CN',
+            locale: currentLang,
             columns: [{
                 field: 'name',
-                title: '名称',
+                title: i18nText.tableName,
                 sortable: true,
                 width: '40%',
                 formatter: function(value, row, index) {
@@ -527,16 +580,16 @@
                 }
             }, {
                 field: 'isDirectory',
-                title: '类型',
+                title: i18nText.tableType,
                 sortable: true,
                 width: '10%',
                 align: 'center',
                 formatter: function(value) {
-                    return value ? '<span class="label label-warning">文件夹</span>' : '<span class="label label-primary">文件</span>';
+                    return value ? '<span class="label label-warning">' + i18nText.tableFolder + '</span>' : '<span class="label label-primary">' + i18nText.tableFile + '</span>';
                 }
             }, {
                 field: 'lastModified',
-                title: '修改时间',
+                title: i18nText.tableModified,
                 sortable: true,
                 width: '20%',
                 formatter: function(value) {
@@ -547,7 +600,7 @@
                 }
             }, {
                 field: 'size',
-                title: '大小',
+                title: i18nText.tableSize,
                 sortable: true,
                 width: '10%',
                 align: 'right',
@@ -568,7 +621,7 @@
                 }
             }, {
                 field: 'action',
-                title: '操作',
+                title: i18nText.tableAction,
                 align: 'center',
                 width: '20%',
                 events: {
@@ -590,12 +643,12 @@
                 },
                 formatter: function(value, row, index) {
                     if (row.isDirectory) {
-                        return '<button class="btn btn-info btn-sm">进入</button>' +
-                               '<button class="btn btn-danger btn-sm" style="margin-left:5px;">删除</button>';
+                        return '<button class="btn btn-info btn-sm">' + i18nText.tableEnter + '</button>' +
+                               '<button class="btn btn-danger btn-sm" style="margin-left:5px;">' + i18nText.tableDelete + '</button>';
                     } else {
                         var previewUrl = buildFilePreviewUrl(row);
-                        return '<a class="btn btn-success btn-sm" target="_blank" href="' + previewUrl + '">预览</a>' +
-                               '<button class="btn btn-danger btn-sm" style="margin-left:5px;">删除</button>';
+                        return '<a class="btn btn-success btn-sm" target="_blank" href="' + previewUrl + '">' + i18nText.tablePreview + '</a>' +
+                               '<button class="btn btn-danger btn-sm" style="margin-left:5px;">' + i18nText.tableDelete + '</button>';
                     }
                 }
             }],
@@ -624,6 +677,7 @@
                 previewUrl += '&key=${kkkey}';
             </#if>
         </#if>
+        previewUrl += '&lang=' + encodeURIComponent(currentLang);
         return previewUrl;
     }
     
@@ -645,7 +699,7 @@
         
         if (path) {
             breadcrumb.show();
-            breadcrumb.append('<li><a href="javascript:void(0);" onclick="changeDirectory(\'\')">根目录</a></li>');
+            breadcrumb.append('<li><a href="javascript:void(0);" onclick="changeDirectory(\'\')">' + i18nText.breadcrumbRoot + '</a></li>');
             var parts = path.split('/').filter(Boolean);
             var currentPath = '';
             
@@ -683,13 +737,13 @@
     function createNewFolder() {
         var folderName = $('#newFolderName').val();
         if (!folderName) {
-            alert('请输入文件夹名称');
+            alert(i18nText.folderRequired);
             return;
         }
         
         // 验证文件夹名称合法性
         if (/[<>:"/\\|?*]/.test(folderName)) {
-            alert('文件夹名称不能包含以下字符: < > : " / \\ | ? *');
+            alert(i18nText.folderInvalid);
             return;
         }
         
@@ -705,11 +759,11 @@
                     $('#newFolderModal').modal('hide');
                     $('#table').bootstrapTable('refresh');
                 } else {
-                    alert('创建文件夹失败: ' + response.msg);
+                    alert(i18nText.folderCreateFailed + ' ' + response.msg);
                 }
             },
             error: function() {
-                alert('创建文件夹失败，请重试');
+                alert(i18nText.folderCreateRetry);
             }
         });
     }
@@ -723,7 +777,7 @@
         
         // 检查是否选择了文件
         if (!filepath) {
-            alert('请选择要上传的文件');
+            alert(i18nText.fileSelect);
             return false;
         }
         
@@ -746,12 +800,12 @@
                     $('#table').bootstrapTable('refresh');
                     $("#file").val(''); // 清空文件选择
                 } else {
-                    alert('上传失败: ' + data.msg);
+                    alert(i18nText.uploadFailed + ' ' + data.msg);
                 }
                 $(".loading_container").hide();
             },
             error: function () {
-                alert('上传失败，请联系管理员');
+                alert(i18nText.uploadAdmin);
                 $(".loading_container").hide();
             }
         });
@@ -773,7 +827,7 @@
         var urlaes;
         
         if(isChecked){
-            password = prompt("<#if isshowaeskey><#if aeskey?? && aeskey != "false" && aeskey != "">接入AES秘钥是：${aeskey}<#else>请向管理员获取AES秘钥</#if><#else>请输入AES秘钥</#if>");
+            password = prompt(aesPromptText);
             if (password === null || password === undefined) {
                 return false;
             }
@@ -837,6 +891,7 @@
         if (key) {
             params.push('key=' + encodeURIComponent(key));
         }
+        params.push('lang=' + encodeURIComponent(currentLang));
         
         // 返回完整的URL
         return baseUrl + params.join('&');
@@ -846,9 +901,9 @@
         var daxiao = "${size}";
         daxiao = daxiao.replace("MB", "");
         var maxsize = daxiao * 1024 * 1024;
-        var errMsg = "上传的文件不能超过${size}喔！！！";
-        var tipMsg = "您的浏览器暂不支持上传，确保上传文件不要超过${size}，建议使用IE、FireFox、Chrome浏览器";
-        var warning = "kkview温馨提示您：上传的文件请注意，如果是设计到公司或者个人机密文件，请不要上传，或者上传执行后立即删除，如果造成各种损失我们概不负责！";
+        var errMsg = i18nText.uploadMax;
+        var tipMsg = i18nText.uploadUnsupported;
+        var warning = i18nText.uploadWarning;
         
         try {
             var filesize = 0;
@@ -869,14 +924,14 @@
                 alert(errMsg);
                 return false;
             } else if (filesize === 0) {
-                alert("不能上传0KB文件");
+                alert(i18nText.uploadZero);
                 return false;
             } else if (filesize === -1) {
                 alert(tipMsg);
                 return false;
             }
         } catch (e) {
-            alert("上传失败，请重试");
+            alert(i18nText.uploadRetry);
             return false;
         }
         return true;

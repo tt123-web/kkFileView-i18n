@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="${currentLangTag!'zh-CN'}">
 	<head>
 		<meta charset="UTF-8">
-		<title>${file.name}播放器</title>
+		<title>${i18n.msg("preview.title.name.player")?replace("{0}", file.name)}</title>
 		<link type="text/css" rel="stylesheet" href="ckplayer/css/ckplayer.css" />
 		<#if "${file.suffix?lower_case}" == "m3u8" >
 		<script type="text/javascript" src="ckplayer/hls.js/hls.min.js"></script>
@@ -13,9 +13,19 @@
             <#elseif "${file.suffix?lower_case}" == "mpd">
 			<script type="text/javascript" src="ckplayer/js/dash.all.min.js"></script>
 		</#if>
+	<script type="text/javascript" src="ckplayer/language/${((currentLang!'zh') == 'en')?string('en','zh.cn')}.js" charset="UTF-8"></script>
 	<script type="text/javascript" src="ckplayer/js/ckplayer.min.js" charset="UTF-8"></script>
 		<#include "*/commonHeader.ftl">
 		<style>
+			html,
+			body {
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				overflow: hidden;
+				background: #000;
+			}
+
 			.adpause{
 				width: 90%;
 				height: 90%;
@@ -38,22 +48,48 @@
 				display: none;
 			}
      .video{
-		width: 100%; 
-		height: 600px;
-		max-width: 900px;  
-		margin: auto;
-         position: absolute;
-        top: 0;
-       left: 0;
-       bottom: 0;
-       right: 0;
-     background-color: green;
+		width: 100%;
+		height: 100%;
+		min-height: 240px;
+		margin: 0;
+		position: fixed;
+		inset: 0;
+		background-color: #000;
+			}
+			.video video,
+			.video canvas,
+			.video embed,
+			.video object,
+			.video iframe,
+			.ckplayer,
+			.ckplayer video {
+				width: 100% !important;
+				height: 100% !important;
 			}
 		</style>
 	</head>
 	<body>
-	<div class="video">播放容器</div>
+	<div class="video">${i18n.msg("media.player.container")}</div>
 				<script>
+                var mediaMessages = {
+                    playPause: '${i18n.msg("media.playPause")?js_string}',
+                    aboutVideo: '${i18n.msg("media.aboutVideo")?js_string}',
+                    loadTime: '${i18n.msg("media.info.loadTime")?js_string}',
+                    duration: '${i18n.msg("media.info.duration")?js_string}',
+                    videoSize: '${i18n.msg("media.info.videoSize")?js_string}',
+                    volume: '${i18n.msg("media.info.volume")?js_string}',
+                    audioDecoded: '${i18n.msg("media.info.audioDecoded")?js_string}',
+                    videoDecoded: '${i18n.msg("media.info.videoDecoded")?js_string}',
+                    second: '${i18n.msg("media.info.second")?js_string}'
+                };
+                var mediaInformation = {};
+                mediaInformation[mediaMessages.loadTime] = '{loadTime}' + mediaMessages.second;
+                mediaInformation[mediaMessages.duration] = '{duration}' + mediaMessages.second;
+                mediaInformation[mediaMessages.videoSize] = '{videoWidth}x{videoHeight}';
+                mediaInformation[mediaMessages.volume] = '{volume}%';
+                mediaInformation['FPS:'] = '{fps}';
+                mediaInformation[mediaMessages.audioDecoded] = '{audioDecodedByteCount} Byte';
+                mediaInformation[mediaMessages.videoDecoded] = '{videoDecodedByteCount} Byte';
                 <#if "${file.suffix?lower_case}" == "mpd" >
                 function dashPlayer(video,fileUrl){
 				video.attr('data-dashjs-player',' ');
@@ -70,6 +106,7 @@
                 rightBar:true,
                 screenshot:true,//截图功能是否开启
                 webFull:true,//是否启用页面全屏按钮，默认不启用
+                language: window.ckplayerLanguage,
 				//poster:'ckplayer/poster.png',//封面图片
 				menu:[
 			{
@@ -78,23 +115,15 @@
 				underline:true
 			},
 			{
-				title:'播放/暂停',
+				title: mediaMessages.playPause,
 				click:'player.playOrPause',
 			},
 			{
-				title:'关于视频',
+				title: mediaMessages.aboutVideo,
 				click:'aboutShow'
 			}
 		],
-         	information:{
-			'已加载：':'{loadTime}秒',
-			'总时长：':'{duration}秒',
-			'视频尺寸：':'{videoWidth}x{videoHeight}',
-			'音量：':'{volume}%',
-			'FPS：':'{fps}',
-			'音频解码：':'{audioDecodedByteCount} Byte',
-			'视频解码：':'{videoDecodedByteCount} Byte',
-		},
+                information: mediaInformation,
 		video:'${mediaUrl}'//视频地址
 			};
 			var player=new ckplayer(videoObject)//调用播放器并赋值给变量player

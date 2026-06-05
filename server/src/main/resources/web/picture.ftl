@@ -1,14 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8" />
-    <title>图片预览</title>
+    <title>${i18n.msg("preview.title.image")}</title>
     <#include "*/commonHeader.ftl">
     <link rel="stylesheet" href="css/viewer.min.css">
     <script src="js/viewer.min.js"></script>
     <script src="js/base64.min.js"></script>
     <style>
+        html,
         body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
             background-color: #f1f3f5;
         }
         .viewer-container:focus {
@@ -19,8 +24,23 @@
             outline-offset: 2px;
             box-shadow: 0 0 0 4px rgba(95, 107, 122, 0.14);
         }
-        #image { width: 800px; margin: 0 auto; font-size: 0;}
-        #image li {  display: inline-block;width: 50px;height: 50px; margin-left: 1%; padding-top: 1%;}
+        #image {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-size: 0;
+        }
+        #image li {
+            display: inline-block;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+        .viewer-container {
+            width: 100% !important;
+            height: 100% !important;
+        }
         /*#dowebok li img { width: 200%;}*/
     </style>
 </head>
@@ -33,7 +53,7 @@
     <#else>
     <#assign finalUrl="${baseUrl}${img}">
     </#if>
-    <li><div src="${finalUrl}" data-original-url="${finalUrl}" style="display: none"></li>
+    <li><div src="${finalUrl}" data-original-url="${finalUrl}" style="display: none"></div></li>
     </#list>
 </ul>
 

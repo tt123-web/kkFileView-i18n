@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 
-<html lang="zh-CN">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>${fileName}文件转换中</title>
+  <title>${i18n.msg("preview.title.convert")?replace("{0}", fileName)}</title>
   <style>
 :root{--primary:#3498db;--primary-dark:#2980b9;--secondary:#2c3e50;--light:#ecf0f1;--warning:#f39c12;--gray:#95a5a6;--shadow:0 10px 30px rgba(0,0,0,0.1);--radius:12px;--transition:all 0.3s ease;}*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Microsoft YaHei',sans-serif;}
   body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;color:var(--secondary);}.container{max-width:600px;width:100%;background-color:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;padding:40px;text-align:center;animation:fadeIn 0.8s ease-out;}@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}
@@ -17,15 +17,15 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>文件转换中</h1>
+      <h1>${i18n.msg("waiting.title")}</h1>
 
-      <p class="subtitle">请稍等，我们正在处理您的文件</p>
+      <p class="subtitle">${i18n.msg("waiting.subtitle")}</p>
     </div>
 
     <div class="spinner"></div>
 
     <div class="file-info">
-      <h3>正在处理的文件</h3>
+      <h3>${i18n.msg("waiting.processingFile")}</h3>
 
       <p class="file-name" id="fileName">${fileName}</p>
     </div>
@@ -35,29 +35,29 @@
     </div>
 
     <div class="countdown-section">
-      <p class="countdown-text">页面将在<span id="countdown">${time}</span>秒后自动刷新</p>
+      <p class="countdown-text">${i18n.msg("waiting.countdown")}<span id="countdown">${time}</span>${i18n.msg("waiting.countdown.suffix")}</p>
     </div>
 
     <div class="controls">
-      <button class="btn btn-primary" id="refreshBtn">立即刷新</button>
+      <button class="btn btn-primary" id="refreshBtn">${i18n.msg("waiting.refresh")}</button>
     </div>
 
     <div class="tips">
-      <h4>提示</h4>
+      <h4>${i18n.msg("waiting.tips")}</h4>
 
       <ul>
-        <li>文件转换时间取决于文件大小和服务器负载</li>
+        <li>${i18n.msg("waiting.tip.time")}</li>
 
-        <li>转换完成后，页面将自动跳转到预览页面</li>
+        <li>${i18n.msg("waiting.tip.redirect")}</li>
 
-        <li>您也可以点击&quot;立即刷新&quot;按钮手动检查转换状态</li>
+        <li>${i18n.msg("waiting.tip.manual")}</li>
       </ul>
     </div>
 
     <div class="footer">
-      <p>预计剩余时间:<span id="estimatedTime">约 1 分钟</span></p>
+      <p>${i18n.msg("waiting.estimate")}<span id="estimatedTime">${i18n.msg("waiting.estimate.value")}</span></p>
 
-      <p style="margin-top: 5px;">如有问题，请联系技术支持</p>
+      <p style="margin-top: 5px;">${i18n.msg("waiting.support")}</p>
     </div>
   </div><script>
 let countdown = ${time};
@@ -77,7 +77,7 @@ function cleanForceUpdateParam() {
         
         // 使用history.replaceState更新URL而不刷新页面
         window.history.replaceState({}, document.title, newUrl);
-        console.log('已移除forceUpdatedCache参数，当前URL:', newUrl);
+        console.log('${i18n.msg("waiting.log.cleanForceUpdate")?js_string}', newUrl);
     }
 }
 

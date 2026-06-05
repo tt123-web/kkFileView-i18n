@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <style type="text/css">
@@ -35,10 +35,10 @@
 <div class="container">
     <img src="images/sorry.jpg"/>
     <span>
-        该(${fileType})文件，系统暂不支持在线预览，具体原因如下：
+        ${i18n.msg("unsupported.message")?replace("{0}", fileType)}
         <p style="color: red;">${msg}</p>
     </span>
-    <p>有任何疑问，请加入kk开源社区知识星球咨询：<a href="https://t.zsxq.com/09ZHSXbsQ">https://t.zsxq.com/09ZHSXbsQ</a><br></p>
+    <p>${i18n.msg("unsupported.contact")}<a href="https://t.zsxq.com/09ZHSXbsQ">https://t.zsxq.com/09ZHSXbsQ</a><br></p>
 </div>
 </body>
 </html>

@@ -1,6 +1,7 @@
 package cn.keking.web.filter;
 
 import cn.keking.config.ConfigConstants;
+import cn.keking.utils.I18nUtils;
 import cn.keking.utils.WebUtils;
 
 import java.io.IOException;
@@ -57,9 +58,17 @@ public class TrustHostFilter implements Filter {
             }
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
             response.setContentType("text/html;charset=UTF-8");
+            String sourceMessage = I18nUtils.message(I18nUtils.resolveLocale(request),
+                    "trust.host.message", "预览源文件来自不受信任的站点：{0} 请联系管理员！", currentHost);
+            String contactMessage = I18nUtils.message(I18nUtils.resolveLocale(request),
+                    "trust.contact", "有任何疑问，请加入kk开源社区知识星球咨询：");
             String html = this.notTrustHostHtmlView == null
-                    ? "<html><head><meta charset=\"utf-8\"></head><body>当前预览文件来自不受信任的站点：" + currentHost + "</body></html>"
-                    : this.notTrustHostHtmlView.replace("${current_host}", currentHost);
+                    ? "<html><head><meta charset=\"utf-8\"></head><body>" + sourceMessage + "</body></html>"
+                    : this.notTrustHostHtmlView
+                            .replace("${current_host}", currentHost)
+                            .replace("${trust_message}", sourceMessage)
+                            .replace("${trust_contact}", contactMessage)
+                            .replace("${current_lang}", I18nUtils.resolveLocale(request).toLanguageTag());
             response.getWriter().write(html);
             response.getWriter().close();
         } else {

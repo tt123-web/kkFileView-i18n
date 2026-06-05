@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, user-scalable=yes, initial-scale=1.0">
-    <title>JSON文件预览</title>
+    <title>${i18n.msg("preview.title.json")}</title>
     <#include "*/commonHeader.ftl">
     <script src="js/jquery-3.6.1.min.js" type="text/javascript"></script>
     <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css"/>
@@ -101,6 +101,13 @@
 </div>
 
 <script>
+    var jsonMessages = {
+        expandAll: '${i18n.msg("json.expandAll")?js_string}',
+        collapseAll: '${i18n.msg("json.collapseAll")?js_string}',
+        parseFailed: '${i18n.msg("json.parseFailed")?js_string}',
+        fileLoadFailed: '${i18n.msg("json.fileLoadFailed")?js_string}'
+    };
+
     /**
      * 初始化
      */
@@ -341,8 +348,8 @@
                 // 构建树形视图
                 var treeHtml = '<div style="padding: 20px;">';
                 treeHtml += '<div style="margin-bottom: 10px;">';
-                treeHtml += '<button onclick="expandAll()" class="btn btn-sm btn-default" style="margin-right: 5px;">全部展开</button>';
-                treeHtml += '<button onclick="collapseAll()" class="btn btn-sm btn-default">全部收起</button>';
+                treeHtml += '<button onclick="expandAll()" class="btn btn-sm btn-default" style="margin-right: 5px;">' + jsonMessages.expandAll + '</button>';
+                treeHtml += '<button onclick="collapseAll()" class="btn btn-sm btn-default">' + jsonMessages.collapseAll + '</button>';
                 treeHtml += '</div>';
                 treeHtml += '<pre style="background-color: #f8f9fa; border: none; margin: 0;">';
                 treeHtml += buildJsonTree(jsonObj, 0);
@@ -353,12 +360,12 @@
                 $("#json").html(window.formattedJson);
             } catch (e) {
                 // 如果不是有效的 JSON，显示错误并回退到原始文本
-                window.formattedJson = "<div class='alert alert-warning'>JSON 解析失败: " + htmlEscape(e.message) + "</div>" + window.rawText;
+                window.formattedJson = "<div class='alert alert-warning'>" + jsonMessages.parseFailed + " " + htmlEscape(e.message) + "</div>" + window.rawText;
                 $("#json").html(window.formattedJson);
             }
 
         } catch (e) {
-            $("#json").html("<div class='alert alert-danger'>文件加载失败: " + htmlEscape(e.message) + "</div>");
+            $("#json").html("<div class='alert alert-danger'>" + jsonMessages.fileLoadFailed + " " + htmlEscape(e.message) + "</div>");
         }
     }
 

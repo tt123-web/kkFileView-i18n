@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="${currentLangTag!'zh-CN'}">
 <head>
     <meta charset="utf-8"/>
-    <title>Tiff 图片预览</title>
+    <title>${i18n.msg("preview.title.tiff")}</title>
     <#include "*/commonHeader.ftl">
 	   <link rel="stylesheet" href="css/officePicture.css"/>
     <script src="js/UTIF.js"></script>
@@ -16,7 +16,7 @@
 <body>
 <#if "false" == pdfDownloadDisable>
     <!--endprint-->
-    <button type="button" onclick="doPrint()">打印</button>
+    <button type="button" onclick="doPrint()">${i18n.msg("officeweb.print")}</button>
     <!--startprint-->
 </#if>
 <div id="tiff"></div>
@@ -36,6 +36,12 @@
     if (kkagent === 'true' || !url.startsWith(baseUrl)) {
         url = baseUrl + 'getCorsFile?urlPath=' + encodeURIComponent(Base64.encode(url))+ "&key=${kkkey}";
     }
+    var tiffMessages = {
+        pageSuffix: '${i18n.msg("officePicture.pageSuffix", "页")?js_string}',
+        parseError: '${i18n.msg("tiff.parseError")?js_string}',
+        fileParseFailed: '${i18n.msg("tiff.fileParseFailed")?replace("{0}", file.name)?js_string}',
+        contact: '${i18n.msg("unsupported.contact")?js_string}'
+    };
     var myp = document.getElementById('tiff');
     let pages;
     let p;
@@ -59,7 +65,7 @@ if (e.message.indexOf("CanvasRenderingContext2D"))
     html += "<div class=\"image-container\" style=\"position:relative;\">";
     html += '<img class="my-photo" id="page1" src="'+url+'">';
     html += "<div class=\"button-container\" style=\"position:absolute; bottom:5px; right:5px; opacity:0.1; transition:opacity 0.2s;\" onmouseover=\"this.style.opacity='0.9'\" onmouseout=\"this.style.opacity='0.1'\">";
-    html += "<button class=\"nszImg\" style=\"margin-right:3px; font-size:11px; padding:2px 6px; background:rgba(255,255,255,0.9); border:1px solid #999; border-radius:2px; min-width:50px;\">1/1页</button>";
+    html += "<button class=\"nszImg\" style=\"margin-right:3px; font-size:11px; padding:2px 6px; background:rgba(255,255,255,0.9); border:1px solid #999; border-radius:2px; min-width:50px;\">1/1" + tiffMessages.pageSuffix + "</button>";
     html += "<button class=\"sszImg\" onclick=\"rotateImg('page1', true)\" style=\"font-size:11px; padding:2px 6px; background:rgba(255,255,255,0.9); border:1px solid #999; border-radius:2px;\">↻</button>";
     html += "</div>";
     html += "</div>";
@@ -104,10 +110,10 @@ html += "<body>";
 html += "<div class=\"container\">";
 html += "    <img src=\"images/sorry.jpg\"/>";
 html += "    <span>";
-html += "        该(tif)文件，系统解析错误，具体原因如下：";
-html += "        <p style=\"color: red;\">文件[${file.name}]解析失败，请联系系统管理员</p>";
+html += "        " + tiffMessages.parseError;
+html += "        <p style=\"color: red;\">" + tiffMessages.fileParseFailed + "</p>";
 html += "    </span>";
-html += "    <p>有任何疑问，请加入kk开源社区知识星球咨询：<a href=\"https://t.zsxq.com/09ZHSXbsQ\">https://t.zsxq.com/09ZHSXbsQ</a><br></p>";
+html += "    <p>" + tiffMessages.contact + "<a href=\"https://t.zsxq.com/09ZHSXbsQ\">https://t.zsxq.com/09ZHSXbsQ</a><br></p>";
 html += "</div>";
 html += "</body>";
 html += "</html>";
@@ -133,7 +139,7 @@ html += "<div class=\"img-area\">";
 html += "<div class=\"image-container\" style=\"position:relative;\">";
 html += '<img class="my-photo" id="page'+p+'" src="'+canvas.toDataURL('image/png')+'">';
 html += "<div class=\"button-container\" style=\"position:absolute; bottom:5px; right:5px; opacity:0.1; transition:opacity 0.2s;\" onmouseover=\"this.style.opacity='0.9'\" onmouseout=\"this.style.opacity='0.1'\">";
-html += "<button class=\"nszImg\" style=\"margin-right:3px; font-size:11px; padding:2px 6px; background:rgba(255,255,255,0.9); border:1px solid #999; border-radius:2px; min-width:50px;\">"+p+"/"+pages.length+"页</button>";
+html += "<button class=\"nszImg\" style=\"margin-right:3px; font-size:11px; padding:2px 6px; background:rgba(255,255,255,0.9); border:1px solid #999; border-radius:2px; min-width:50px;\">"+p+"/"+pages.length + tiffMessages.pageSuffix + "</button>";
 html += "<button class=\"sszImg\" onclick=\"rotateImg('page"+p+"', true)\" style=\"font-size:11px; padding:2px 6px; background:rgba(255,255,255,0.9); border:1px solid #999; border-radius:2px;\">↻</button>";
 html += "</div>";
 html += "</div>";

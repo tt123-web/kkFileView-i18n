@@ -73,14 +73,14 @@ public class OnlinePreviewController {
                                 HttpServletRequest req) {
         // 验证访问权限
         if (WebUtils.validateKey(key)) {
-            return otherFilePreview.notSupportedFile(model, ILLEGAL_ACCESS_MSG);
+            return otherFilePreview.notSupportedFile(model, I18nUtils.message("error.access.password", ILLEGAL_ACCESS_MSG));
         }
         String fileUrl;
         try {
             fileUrl = WebUtils.decodeUrl(url, encryption);
         } catch (Exception ex) {
             String errorMsg = String.format(BASE64_DECODE_ERROR_MSG, "url");
-            return otherFilePreview.notSupportedFile(model, errorMsg);
+            return otherFilePreview.notSupportedFile(model, I18nUtils.localizeKnownMessage(errorMsg));
         }
         FileAttribute fileAttribute = fileHandlerService.getFileAttribute(fileUrl, req);
 
@@ -93,7 +93,7 @@ public class OnlinePreviewController {
         logger.info("预览文件url：{}，previewType：{}", fileUrl, fileAttribute.getType());
         fileUrl =WebUtils.urlEncoderencode(fileUrl);
         if (ObjectUtils.isEmpty(fileUrl)) {
-            return otherFilePreview.notSupportedFile(model, "非法路径,不允许访问");
+            return otherFilePreview.notSupportedFile(model, I18nUtils.message("error.path.illegalAccess", "非法路径,不允许访问"));
         }
         return filePreview.filePreviewHandle(fileUrl, model, fileAttribute);  //统一在这里处理 url
     }
@@ -106,11 +106,11 @@ public class OnlinePreviewController {
                                   HttpServletRequest req) {
         // 1. 验证接口是否开启
         if (!ConfigConstants.getPicturesPreview()) {
-            return otherFilePreview.notSupportedFile(model, INTERFACE_CLOSED_MSG);
+            return otherFilePreview.notSupportedFile(model, I18nUtils.message("error.interface.closed", INTERFACE_CLOSED_MSG));
         }
         //2. 验证访问权限
         if (WebUtils.validateKey(key)) {
-            return otherFilePreview.notSupportedFile(model, ILLEGAL_ACCESS_MSG);
+            return otherFilePreview.notSupportedFile(model, I18nUtils.message("error.access.password", ILLEGAL_ACCESS_MSG));
         }
         String fileUrls;
         try {
@@ -119,7 +119,7 @@ public class OnlinePreviewController {
             fileUrls = KkFileUtils.htmlEscape(fileUrls);
         } catch (Exception ex) {
             String errorMsg = String.format(BASE64_DECODE_ERROR_MSG, "urls");
-            return otherFilePreview.notSupportedFile(model, errorMsg);
+            return otherFilePreview.notSupportedFile(model, I18nUtils.localizeKnownMessage(errorMsg));
         }
         logger.info("预览文件url：{}，urls：{}", fileUrls, urls);
         // 抽取文件并返回文件列表
@@ -155,7 +155,7 @@ public class OnlinePreviewController {
         if (!ConfigConstants.getGetCorsFile()) {
             logger.info("接口关闭，禁止访问!，url：{}", urlPath);
             try {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN, "接口已关闭");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, I18nUtils.message("error.interface.closed.short", "接口已关闭"));
             } catch (IOException ignored) {}
             return;
         }
@@ -163,7 +163,7 @@ public class OnlinePreviewController {
         if (WebUtils.validateKey(key)) {
             logger.info("访问不合法：访问密码不正确!，url：{}", urlPath);
             try {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "访问密码不正确");
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, I18nUtils.message("error.password.incorrect", "访问密码不正确"));
             } catch (IOException ignored) {}
             return;
         }
@@ -175,7 +175,7 @@ public class OnlinePreviewController {
         } catch (Exception ex) {
             logger.error(String.format(BASE64_DECODE_ERROR_MSG, urlPath), ex);
             try {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "URL 解析失败");
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, I18nUtils.message("error.url.parse", "URL 解析失败"));
             } catch (IOException ignored) {}
             return;
         }
@@ -184,7 +184,7 @@ public class OnlinePreviewController {
         if (!isHttpUrl(url) && !isFtpUrl(url)) {
             logger.info("读取跨域文件异常，可能存在非法访问，urlPath：{}", urlPath);
             try {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN, "不支持的协议");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, I18nUtils.message("error.protocol.unsupported", "不支持的协议"));
             } catch (IOException ignored) {}
             return;
         }
@@ -202,9 +202,9 @@ public class OnlinePreviewController {
                 logger.error("HTTP 请求失败，状态码：{}，url：{}", e.getStatusCode(), urlPath);
                 try {
                     if (e.getStatusCode().is4xxClientError()) {
-                        response.sendError(e.getStatusCode().value(), "文件不存在或无法访问");
+                        response.sendError(e.getStatusCode().value(), I18nUtils.message("error.file.notFoundOrInaccessible", "文件不存在或无法访问"));
                     } else {
-                        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "下载文件时发生错误");
+                        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, I18nUtils.message("error.download.io", "下载文件时发生错误"));
                     }
                 } catch (IOException ignored) {
                 }
@@ -212,7 +212,8 @@ public class OnlinePreviewController {
                 // 捕获其他异常（如连接超时、IO 异常等）
                 logger.error("读取跨域文件异常，url：{}", urlPath, e);
                 try {
-                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "读取文件失败: " + e.getMessage());
+                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                            I18nUtils.message("error.file.read.detail", "读取文件失败: {0}", e.getMessage()));
                 } catch (IOException ignored) {
                 }
             }
@@ -236,15 +237,15 @@ public class OnlinePreviewController {
                 try {
                     // 根据异常信息判断是否为文件不存在
                     if (e.getMessage() != null && (e.getMessage().contains("550") || e.getMessage().contains("File not found"))) {
-                        response.sendError(HttpServletResponse.SC_NOT_FOUND, "FTP 文件不存在");
+                        response.sendError(HttpServletResponse.SC_NOT_FOUND, I18nUtils.message("error.ftp.notFound", "FTP 文件不存在"));
                     } else {
-                        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "FTP 读取失败");
+                        response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, I18nUtils.message("error.ftp.readFailed", "FTP 读取失败"));
                     }
                 } catch (IOException ignored) {}
             } catch (Exception e) {
                 logger.error("FTP 预览发生未知异常，url：{}", urlPath, e);
                 try {
-                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "FTP 服务异常");
+                    response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, I18nUtils.message("error.ftp.service", "FTP 服务异常"));
                 } catch (IOException ignored) {}
             } finally {
                 IOUtils.closeQuietly(inputStream);
@@ -264,7 +265,7 @@ public class OnlinePreviewController {
                                @RequestParam(required = false) String encryption) {
         // 1. 验证接口是否开启
         if (!ConfigConstants.getAddTask()) {
-            String errorMsg = "接口关闭，禁止访问!";
+            String errorMsg = I18nUtils.message("error.interface.closed", "接口关闭，禁止访问!");
             logger.info("{}，url：{}", errorMsg, url);
             return errorMsg;
         }
@@ -272,14 +273,14 @@ public class OnlinePreviewController {
         try {
             fileUrls = WebUtils.decodeUrl(url, encryption);
         } catch (Exception ex) {
-            String errorMsg = "Url解析错误";
+            String errorMsg = I18nUtils.message("error.url.parse", "Url解析错误");
             logger.info("{}，url：{}", errorMsg, url);
             return errorMsg;
         }
 
         //2. 验证访问权限
         if (WebUtils.validateKey(key)) {
-            String errorMsg = "访问不合法：访问密码不正确!";
+            String errorMsg = I18nUtils.message("error.access.password", "访问不合法：访问密码不正确!");
             logger.info("{}，url：{}", errorMsg, fileUrls);
             return errorMsg;
         }
